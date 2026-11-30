@@ -4087,10 +4087,16 @@ function renderQuickReplies(w){
   bar.innerHTML = (casas.length ? `<select id="qr-casa-${w}" title="Casa para la ficha, la ubicación y la visita">${opts}</select>` : '')
     + (esCampo ? campo : '')
     + chip('saludo','👋 Saludo','Presentación con tu nombre')
-    + chip('nombre','🙋 Pedir nombre','¿Con quién tengo el gusto?')
-    + (casas.length ? chip('ficha','🏠 Ficha','Liga de la casa en mangu.mx con fotos y precio') + chip('ubicacion','📍 Ubicación','Fraccionamiento y mapa') : '')
-    + chip('visita','📅 Proponer 2 horarios','Propone un día entre semana y el sábado')
-    + chip('credito','💳 Crédito','Ofrece precalificación sin costo')
+    + (casas.length ? chip('precio','💲 Precio','Precio de la casa y formas de pago')
+      + chip('ficha','🏠 Fotos','Liga de la casa en mangu.mx con fotos y precio')
+      + chip('ubicacion','📍 Zona','Fraccionamiento y mapa')
+      + chip('disponible','✅ ¿Disponible?','Si la casa sigue disponible') : '')
+    + chip('credito','💳 Créditos','Formas de pago y precalificación sin costo')
+    + chip('enganche','💵 Enganche','El enganche depende del crédito')
+    + chip('horario','🕘 Horario','Horario de atención y visitas')
+    + chip('renta','🏷️ Solo venta','No manejamos rentas')
+    + chip('visita','📅 ¿Qué día?','Pregunta qué día y hora le acomoda para la visita')
+    + chip('nombre','🙋 Pedir nombre','Para confirmar la cita: ¿con quién tengo el gusto?')
     + (esCampo ? '' : campo);
 }
 function usarRespuestaRapida(w, k){
@@ -4100,13 +4106,30 @@ function usarRespuestaRapida(w, k){
   const yo = String(DB.currentUser?.name || '').trim() || 'tu asesor';
   const casaT = c ? qrTitulo(c.titulo) : 'la casa';
   let t = '';
-  if (k==='saludo') t = `¡Hola${nom?' '+nom:''}! 👋 Soy ${yo}, de MANGU Bienes Raíces. Con gusto te ayudo.` + (qrSinNombre(p) ? ' ¿Con quién tengo el gusto?' : '');
-  else if (k==='nombre') t = 'Para atenderte mejor, ¿con quién tengo el gusto? 😊';
-  else if (k==='ficha' && c) t = `Te comparto ${casaT} con fotos, precio y todos los detalles 👉 ${qrLigaCasa(c)}\n\n¿Te gustaría conocerla en persona?`;
+  // 30-nov-2026 (Robert): el saludo ya no pide el nombre (se pide al confirmar la
+  // cita) y las respuestas terminan preguntando qué día quiere conocer la casa.
+  const preguntaDia = `\n\n¿Qué día te gustaría conocer ${c ? casaT : 'la casa'}?`;
+  const precioTxt = c && Number(c.precio) > 0 ? '$' + Math.round(Number(c.precio)).toLocaleString('en-US') : '';
+  const pagos = 'crédito bancario, Infonavit, Cofinavit, Fovissste o recursos propios';
+  if (k==='saludo') t = `¡Hola${nom?' '+nom:''}! 👋 Soy ${yo}, de MANGU Bienes Raíces. Con gusto te ayudo.`;
+  else if (k==='nombre') t = 'Para confirmar tu cita, ¿con quién tengo el gusto? 😊';
+  else if (k==='ficha' && c) t = `Te comparto ${casaT} con fotos, precio y todos los detalles 👉 ${qrLigaCasa(c)}` + preguntaDia;
+  else if (k==='precio' && c) t = (precioTxt ? `${casaT} tiene un precio de ${precioTxt} 💰` : `Con gusto te comparto el precio de ${casaT} 💰`) + ` Puedes comprarla con ${pagos}.` + preguntaDia;
+  else if (k==='disponible' && c) t = (c.estatus === 'reservada'
+      ? `${casaT} está apartada en este momento 🙏, pero tenemos otras casas parecidas en la zona que te pueden gustar.\n\n¿Te gustaría conocer alguna?`
+      : `¡Sí! ${casaT} sigue disponible 🙌` + (c.estatus === 'preventa' ? ' (está en preventa).' : '') + preguntaDia);
+  else if (k==='credito') t = `Aceptamos ${pagos} 🙌 Si quieres, te hacemos una precalificación sin costo para saber cuánto te prestan: solo necesito tu ingreso mensual aproximado y tu edad.` + preguntaDia;
+  else if (k==='enganche') t = `El enganche depende de tu tipo de crédito 🙌 Con gusto te hacemos una precalificación sin costo para decirte exactamente cuánto necesitas: solo dime tu ingreso mensual aproximado y tu edad.` + preguntaDia;
+  else if (k==='horario') t = `Te atendemos por WhatsApp todos los días de 9:00 a 21:00 🙌 Las visitas se pueden agendar entre semana o en fin de semana, según te acomode.` + preguntaDia;
+  else if (k==='renta') {
+    const precios = qrCasas().filter(x=>['disponible','preventa'].includes(x.estatus) && Number(x.precio) > 0).map(x=>Number(x.precio));
+    const desde = precios.length ? ' desde $' + Math.round(Math.min(...precios)).toLocaleString('en-US') : '';
+    t = `Por ahora solo manejamos casas nuevas en venta, no rentas 🙏 Si te interesa comprar, tenemos casas en Pachuca${desde}.\n\n¿Te gustaría conocer alguna?`;
+  }
   else if (k==='ubicacion' && c) {
     const zona = [c.fraccionamiento, c.municipio].filter(Boolean).join(', ') || c.ubicacion || 'Pachuca';
     const q = encodeURIComponent([(c.direccion||c.fraccionamiento||''), c.municipio||'Pachuca', 'Hidalgo'].filter(Boolean).join(', '));
-    t = `📍 ${casaT} está en ${zona}.\nAquí la ves en el mapa: https://www.google.com/maps/search/?api=1&query=${q}\n\nLa dirección exacta te la compartimos al confirmar tu visita.`;
+    t = `📍 ${casaT} está en ${zona}.\nAquí la ves en el mapa: https://www.google.com/maps/search/?api=1&query=${q}\n\nLa dirección exacta te la compartimos al confirmar tu visita.` + preguntaDia;
   }
   else if (k==='camino') t = `¡Hola${nom?' '+nom:''}! Ya voy en camino a ${c ? casaT : 'la casa'} 🚗 Llego en unos minutos.`;
   else if (k==='llegue') t = `¡Ya llegué${nom?', '+nom:''}! Estoy afuera de ${c ? casaT : 'la casa'}. Aquí te espero 😊`;
@@ -4115,14 +4138,7 @@ function usarRespuestaRapida(w, k){
     const q = encodeURIComponent([(c.direccion||c.fraccionamiento||''), c.municipio||'Pachuca', 'Hidalgo'].filter(Boolean).join(', '));
     t = `📍 Esta es la ubicación de ${casaT} para tu visita:\n${dir}\nhttps://www.google.com/maps/search/?api=1&query=${q}`;
   }
-  else if (k==='visita') {
-    const hoy = new Date(); hoy.setHours(12,0,0,0);
-    const sab = new Date(hoy); sab.setDate(hoy.getDate() + (((6 - hoy.getDay()) + 7) % 7 || 7));
-    const ent = new Date(hoy); ent.setDate(hoy.getDate()+1); while (ent.getDay()===0 || ent.getDay()===6) ent.setDate(ent.getDate()+1);
-    const [a,b] = ent < sab ? [[ent,'5:00 pm'],[sab,'11:00 am']] : [[sab,'11:00 am'],[ent,'5:00 pm']];
-    t = `¿Te gustaría conocer ${c ? casaT : 'la casa'}? Te propongo dos opciones:\n\n• ${qrFecha(a[0])} a las ${a[1]}\n• ${qrFecha(b[0])} a las ${b[1]}\n\n¿Cuál te acomoda mejor? Si prefieres otro día u hora, dime y lo ajustamos 🙌`;
-  }
-  else if (k==='credito') t = 'Con gusto te ayudamos con el crédito 🙌 Trabajamos con crédito bancario, Infonavit y Fovissste. Si quieres, te hacemos una precalificación sin costo para saber cuánto te prestan: solo necesito tu ingreso mensual aproximado y tu edad. ¿Te parece?';
+  else if (k==='visita') t = `¿Qué día y a qué hora te gustaría conocer ${c ? casaT : 'la casa'}? Dime qué te acomoda y te confirmo la cita 🙌`;
   if (!t) return;
   const input = document.getElementById(w==='m' ? 'wachat-input' : 'cchat-input');
   if (!input) return;
