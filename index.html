@@ -2903,6 +2903,10 @@
     <div id="modal-nota-historial" style="max-height:180px;overflow-y:auto;margin-bottom:14px;"></div>
     <div class="nota-mic-hint">🎤 Tip: toca el micrófono de tu teclado para dictar la nota en vez de escribirla.</div>
     <textarea id="modal-nota-texto" rows="4" placeholder="Escribe la nota... (ej. 'Llamó para pedir fotos de la cocina')" style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'Inter',sans-serif;outline:none;resize:vertical;box-sizing:border-box;"></textarea>
+    <label id="modal-nota-resultado-wrap" style="display:none;align-items:flex-start;gap:8px;margin-top:10px;padding:10px 12px;background:#fff8e6;border:1px solid #f0d9a0;border-radius:var(--radius);font-size:13px;cursor:pointer;">
+      <input type="checkbox" id="modal-nota-resultado" style="margin-top:2px;width:16px;height:16px;flex-shrink:0;">
+      <span><b>🏠 Es el resultado de la visita</b><br><span style="font-size:11.5px;color:var(--text-muted);">Se manda por WhatsApp a Robert, Alfredo y Nayeli para que sepan cómo le fue.</span></span>
+    </label>
     <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
       <button onclick="closeModal('nota')" style="padding:9px 18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);font-size:13px;font-family:'Inter',sans-serif;cursor:pointer;">Cancelar</button>
       <button onclick="saveNotaRapida()" class="btn-gold" style="padding:9px 18px;font-size:13px;">Guardar nota</button>
@@ -9931,6 +9935,13 @@ function openNotaRapida(id){
       </div>`).join('') : '<p style="font-size:12px;color:var(--text-muted);">Sin notas anteriores.</p>';
   }
   document.getElementById('modal-nota-texto').value='';
+  // 3-dic-2026: en fase Visita se puede marcar la nota como "resultado de la visita".
+  // Viene marcada si la escribe Fabiola y el cliente ya tuvo su cita (hoy o antes).
+  { const w=document.getElementById('modal-nota-resultado-wrap'), cb=document.getElementById('modal-nota-resultado');
+    if(w&&cb){ const enVisita=p.phase==='Visita'; w.style.display=enVisita?'flex':'none';
+      const hoy=new Date(); const hoyStr=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
+      const yaTuvoCita=(DB.citas||[]).some(c=>String(c.prospect_id)===String(p.id)&&!c.cancelada&&c.date<=hoyStr);
+      cb.checked=enVisita && (DB.currentUser?.username||'').toLowerCase()==='fabiola' && yaTuvoCita; } }
   document.getElementById('modal-nota').classList.add('open');
   markNotesSeen(p);
   renderKanban();
@@ -9963,6 +9974,19 @@ async function commitNotaRapida(pendiente){
       notifyFaseChange({prospectName:p.name,oldPhase:p.phase,newPhase:p.phase,comment:'Nuevo comentario: '+texto,sellerName:autor,assignedTo:p.seller||'',notifyTo:NOTIFY_MATRIX[p.phase]});
     }
     const notaCorta=texto.length>150?texto.slice(0,150)+'…':texto;
+    // 3-dic-2026 (pedido de Robert): el RESULTADO DE LA VISITA le llega por WhatsApp
+    // a Robert, Alfredo y Nayeli (menos quien la escribe), con la nota completa
+    // (hasta 600 caracteres; WhatsApp no acepta saltos de línea en la variable).
+    if(pendiente.resultado){
+      const autorU=(DB.currentUser?.username||'').toLowerCase();
+      const notaLarga=String(texto).replace(/\s*\n+\s*/g,' · ').replace(/ {4,}/g,'   ');
+      const notaWA=notaLarga.length>600?notaLarga.slice(0,600)+'…':notaLarga;
+      const equipo=['roberto','alfredo','nayeli'].filter(x=>x!==autorU)
+        .map(x=>(DB.users||[]).find(u=>(u.username||'').toLowerCase()===x)).filter(u=>u&&u.active!==false);
+      equipo.forEach(u=>{ if(u.phone) sendWATemplateStaff(u.phone,'mangu_nueva_nota',[p.name,autor,notaWA],p.id); });
+      sendCrmPush(equipo.map(u=>u.username), `🏠 Resultado de visita: ${p.name}`, notaCorta, '/');
+      return;
+    }
     // 21-oct-2026: Roberto recibe la nota como notificación del CRM (push), ya no por WhatsApp.
     notaWANotifyRecipients(p).forEach(u=>{ if(u.phone && (u.username||'').toLowerCase()!=='roberto') sendWATemplateStaff(u.phone,'mangu_nueva_nota',[p.name,autor,notaCorta],p.id); });
     sendCrmPush(notaWANotifyRecipients(p).map(u=>u.username), `📝 Nota: ${p.name}`, notaCorta, '/');
@@ -9987,8 +10011,10 @@ async function saveNotaRapida(){
   if(!txt){showToast('Escribe la nota antes de guardar','error');return;}
   const id=_notaProspectId;
   const autor=DB.currentUser?.name||'';
+  const _wRes=document.getElementById('modal-nota-resultado-wrap');
+  const resultado=!!(_wRes&&_wRes.style.display!=='none'&&document.getElementById('modal-nota-resultado')?.checked);
   closeModal('nota');
-  const pendiente={id,texto:txt,autor,ts:nowStamp()};
+  const pendiente={id,texto:resultado?('🏠 Resultado de la visita: '+txt):txt,autor,ts:nowStamp(),resultado};
   if(!navigator.onLine){
     const lista=getNotasPendientes(); lista.push(pendiente); setNotasPendientes(lista);
     const pOff=DB.prospects.find(x=>String(x.id)===String(id));
