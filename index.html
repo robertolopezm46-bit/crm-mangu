@@ -11405,7 +11405,7 @@ function renderWebProps(){
       </div>
       <div style="padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
-          <strong style="font-size:14px;">${esc(p.titulo)}</strong>${badge(p.estatus)}
+          <strong style="font-size:14px;">${esc(p.titulo)}</strong>${badge(p.estatus)}${(p.estatus==='vendida' && p.vendida_por==='otra_inmobiliaria') ? '<span style="font-size:10.5px;font-weight:600;color:#b45309;background:#fef3c7;border-radius:10px;padding:2px 8px;margin-left:6px;white-space:nowrap;">Otra inmobiliaria</span>' : ''}
         </div>
         <div style="font-size:17px;font-weight:700;color:var(--navy);margin-bottom:4px;">${fmtPrecio(p.precio)}</div>
         ${(p.ubicacion||p.direccion)?`<div style="font-size:12px;color:var(--text-muted);margin-bottom:2px;"><span style="color:#DC2626;">📍</span> ${esc(p.ubicacion||p.direccion)}</div>`:''}
@@ -12165,7 +12165,58 @@ async function borrarArchivosProp(urls, idsExcluir){
   try { await supabase.storage.from('propiedades').remove(paths); } catch(e) { console.warn('No se pudieron borrar archivos', e); }
 }
 
+// 14-dic-2026: al dar Vendida se pregunta quien la vendio (Mangu u otra inmobiliaria)
+function elegirQuienVendio(){
+  return new Promise(function(resolve){
+    const ov = document.createElement('div');
+    ov.className = 'modal-overlay open';
+    const box = document.createElement('div');
+    box.className = 'modal';
+    box.style.width = '420px';
+    const h = document.createElement('h3');
+    h.style.cssText = 'font-size:16px;font-weight:700;color:var(--navy);margin-bottom:10px;';
+    h.textContent = 'Marcar como vendida';
+    const q = document.createElement('p');
+    q.style.cssText = 'font-size:13.5px;color:var(--text);line-height:1.5;margin-bottom:16px;';
+    q.textContent = '¿Quién vendió esta casa?';
+    const col = document.createElement('div');
+    col.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
+    function cerrar(v){ ov.remove(); resolve(v); }
+    function btn(txt, val, css, cls){
+      const b = document.createElement('button');
+      b.type = 'button';
+      if (cls) b.className = cls;
+      b.style.cssText = css;
+      b.textContent = txt;
+      b.addEventListener('click', function(){ cerrar(val); });
+      col.appendChild(b);
+    }
+    btn('La vendimos nosotros (Mangu)', 'mangu', 'padding:11px 18px;font-size:13px;', 'btn-gold');
+    btn('La vendió otra inmobiliaria', 'otra', 'padding:11px 18px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);cursor:pointer;', '');
+    btn('Cancelar', null, 'padding:9px 18px;font-size:12.5px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;', '');
+    ov.addEventListener('click', function(e){ if (e.target === ov) cerrar(null); });
+    box.appendChild(h); box.appendChild(q); box.appendChild(col);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+  });
+}
+
 async function marcarVendidaProp(id){
+  const quien = await elegirQuienVendio();
+  if (!quien) return;
+  if (quien === 'otra') return marcarVendidaOtraInmob(id);
+  return marcarVendidaMangu(id);
+}
+
+async function marcarVendidaOtraInmob(id){
+  if (!(await showConfirm('¿Marcar esta casa como vendida por otra inmobiliaria?\n\nSale de las casas disponibles y aparece como vendida en mangu.mx. No se registra en Vendidos del CRM, porque no es una venta de Mangu.', {title:'Vendida por otra inmobiliaria', okText:'Sí, marcar vendida'}))) return;
+  const { error } = await supabase.from('web_propiedades').update({ estatus: 'vendida', vendida_por: 'otra_inmobiliaria', destacada: false, es_nuevo: false }).eq('id', id);
+  if (error) { showToast('Error: ' + error.message, 'error'); return; }
+  await loadWebProps();
+  showToast('Casa marcada como vendida por otra inmobiliaria ✓', 'success');
+}
+
+async function marcarVendidaMangu(id){
   if (!(await showConfirm('¿Marcar esta casa como vendida?\n\nSaldrá de las casas disponibles y aparecerá en "Casas vendidas" de mangu.mx (en grises, sin precio en la tarjeta; el sitio muestra solo las 6 vendidas más recientes). Si no quieres que se vea, después usa "Dar de baja".'))) return;
   const { error } = await supabase.from('web_propiedades').update({ estatus: 'vendida', destacada: false, es_nuevo: false }).eq('id', id);
   if (error) { showToast('Error: ' + error.message, 'error'); return; }
