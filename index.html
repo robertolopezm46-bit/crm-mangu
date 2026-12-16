@@ -411,6 +411,8 @@
   .wa-modo button{height:32px;border:none;border-radius:8px;background:transparent;color:#6b6b7b;font-size:12.5px;font-family:'Inter',sans-serif;cursor:pointer;}
   .wa-modo button.on{background:#fff;color:#1a1a2e;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08);}
   .wa-modo button.on:last-child{background:#fff4d6;color:#7a5208;}
+  .wa-menc{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0;flex-shrink:0;}
+  .wa-menc button{height:36px;padding:0 14px;border-radius:18px;border:1px solid #e8c766;background:#fff7e0;color:#7a5208;font-size:14px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;}
   .wa-modo.solo-nota{grid-template-columns:1fr;} .wa-modo.solo-nota button:first-child{display:none;}
   .wa-input-nota{background:#fffaf0 !important;border-color:#e8c766 !important;}
   .wa-nota-int{align-self:stretch;background:#fff7e0;border:1px dashed #d9b552;border-radius:10px;padding:8px 11px;margin:4px 0;font-size:13.5px;line-height:1.4;color:#4a3a10;}
@@ -1209,6 +1211,8 @@
     body #wachat-input, #conv-board #cchat-input { background: #1C1C2E !important; color: #F4F4F7 !important; border-color: #2E2E45 !important; font-size: 16px !important; }
     body #wachat-input.wa-input-nota, #conv-board #cchat-input.wa-input-nota { background: #241F14 !important; border-color: #5A4A22 !important; }
     body #wachat-send, #conv-board #cchat-send { background: #25A55F !important; }
+    .wa-menc { background: #17172A; }
+    .wa-menc button { background: #3A2F17 !important; border-color: #5A4A22 !important; color: #F2B84B !important; }
     .wa-nota-int { background: #241F14 !important; border-color: #5A4A22 !important; color: #F4E3BD !important; }
     .wa-nota-k { color: #F2B84B !important; } .wa-nota-t b { color: #F2B84B !important; } .wa-nota-f { color: #B59A62 !important; }
     /* 16-dic-2026: conversación limpia en el celular — sin barras de instrucciones, solo el hilo */
@@ -6658,6 +6662,7 @@ function waAplicarBloqueo(w, phase){
 window.__waNotaModo = { m: false, d: false };
 function setWaModo(w, nota){
   window.__waNotaModo[w] = !!nota;
+  { const bx = document.getElementById('wa-menc-' + w); if (bx) bx.style.display = 'none'; }
   const bar = document.getElementById('wa-modo-' + w);
   if (bar) bar.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', (i === 1) === !!nota));
   const input = document.getElementById(w === 'm' ? 'wachat-input' : 'cchat-input');
@@ -6676,6 +6681,53 @@ function waUsuariosMencionados(texto){
     return tags.includes(pila) || tags.includes(un);
   });
 }
+// 16-dic-2026: al escribir "@" en una nota interna aparecen los nombres del equipo para elegir
+function waMencionCaja(w){
+  let box = document.getElementById('wa-menc-' + w);
+  if (box) return box;
+  const input = document.getElementById(w === 'm' ? 'wachat-input' : 'cchat-input');
+  const footer = w === 'm' ? document.getElementById('wachat-footer') : (input ? input.closest('.cchat-footer') : null);
+  if (!footer) return null;
+  box = document.createElement('div');
+  box.id = 'wa-menc-' + w;
+  box.className = 'wa-menc';
+  box.style.display = 'none';
+  footer.parentNode.insertBefore(box, footer);
+  return box;
+}
+function waMencionInput(w){
+  const input = document.getElementById(w === 'm' ? 'wachat-input' : 'cchat-input');
+  if (!input) return;
+  const box = waMencionCaja(w);
+  if (!box) return;
+  const antes = input.value.slice(0, input.selectionStart || input.value.length);
+  const m = antes.match(/(^|\s)@([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)$/);
+  if (!window.__waNotaModo[w] || !m) { box.style.display = 'none'; return; }
+  const pref = waNormNombre(m[2]);
+  const yo = String(DB.currentUser?.username || '').toLowerCase();
+  const gente = (DB.users || []).filter(u => u.active !== false && String(u.username || '').toLowerCase() !== yo)
+    .map(u => String(u.name || u.username || '').split(' ')[0]).filter(Boolean)
+    .filter((n, i, a) => a.indexOf(n) === i)
+    .filter(n => !pref || waNormNombre(n).startsWith(pref));
+  if (!gente.length) { box.style.display = 'none'; return; }
+  box.innerHTML = gente.map(n => `<button type="button" onmousedown="event.preventDefault()" onclick="waMencionElegir('${w}','${n.replace(/['"\\]/g,'')}')">@${esc(n)}</button>`).join('');
+  box.style.display = 'flex';
+}
+function waMencionElegir(w, nombre){
+  const input = document.getElementById(w === 'm' ? 'wachat-input' : 'cchat-input');
+  if (!input) return;
+  const pos = input.selectionStart || input.value.length;
+  const antes = input.value.slice(0, pos).replace(/@([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)$/, '@' + nombre + ' ');
+  input.value = antes + input.value.slice(pos);
+  input.focus();
+  try { input.setSelectionRange(antes.length, antes.length); } catch(e) {}
+  const box = document.getElementById('wa-menc-' + w); if (box) box.style.display = 'none';
+}
+document.addEventListener('input', function(e){
+  if (!e.target) return;
+  if (e.target.id === 'wachat-input') waMencionInput('m');
+  else if (e.target.id === 'cchat-input') waMencionInput('d');
+});
 async function enviarNotaInterna(w){
   const input = document.getElementById(w === 'm' ? 'wachat-input' : 'cchat-input');
   const text = (input && input.value || '').trim();
@@ -6702,6 +6754,7 @@ async function enviarNotaInterna(w){
     });
     if (error) throw error;
     input.value = '';
+    { const bx = document.getElementById('wa-menc-' + w); if (bx) bx.style.display = 'none'; }
     const cliente = (w === 'm' ? (document.getElementById('wachat-title') || {}).textContent : (document.querySelector('.cchat-header-name') || {}).textContent) || 'Cliente';
     const autor = String(yo.name || '').split(' ')[0] || 'Equipo';
     const notaWA = text.replace(/\s*\n+\s*/g, ' · ').slice(0, 600);
