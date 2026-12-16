@@ -411,6 +411,7 @@
   .mf-chip{padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--white);color:var(--text);font-size:12.5px;font-family:'Inter',sans-serif;cursor:pointer;}
   .mf-chip.on{border-color:var(--gold);background:#FBF3DF;font-weight:600;}
   #mover-sheet{display:none;}
+  #ficha-movil{display:none;}
   .kbtn-notes{background:var(--surface);color:var(--text);border:1px solid var(--border);}
   .kbtn-phase-wrap{position:relative;flex:1 1 auto;min-width:0;}
   .kbtn-phase-wrap .phase-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-muted);pointer-events:none;}
@@ -1107,6 +1108,39 @@
     .mv-op.perdido { background: transparent; border-color: transparent; color: #FF8A85; min-height: 46px; }
     .mv-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
     .mv-cancel { width: 100%; height: 50px; margin-top: 6px; border: none; border-radius: 14px; background: #2A2A40; color: #F4F4F7; font-size: 15px; font-weight: 600; font-family: inherit; }
+    /* Ficha completa del prospecto */
+    #ficha-movil { display: block; position: fixed; inset: 0; z-index: 950; background: #12121f; color: #F4F4F7; font-family: 'Inter', sans-serif; overflow-y: auto; -webkit-overflow-scrolling: touch; transform: translateX(100%); transition: transform .22s ease; padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom)); }
+    #ficha-movil.open { transform: none; }
+    .fm-top { display: flex; justify-content: space-between; padding: 8px 8px 0; }
+    .fm-top button { background: none; border: none; color: #C9C9D6; font-size: 16px; font-family: inherit; height: 44px; padding: 0 12px; cursor: pointer; }
+    .fm-head { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 20px 18px; text-align: center; }
+    .fm-av { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+    .fm-head h2 { margin: 0; font-size: 23px; font-weight: 700; color: #fff; }
+    .fm-tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .fm-tags span { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 10px; color: #F4F4F7; }
+    .fm-tags span.dias { background: #3A2F17; color: #F2B84B; }
+    .fm-accs { display: grid; gap: 8px; padding: 0 20px; }
+    .fm-acc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 68px; border-radius: 14px; border: none; background: #1C1C2E; color: #F4F4F7; font-size: 12.5px; font-family: inherit; text-decoration: none; cursor: pointer; }
+    .fm-acc span { font-size: 18px; }
+    .fm-acc.wa { background: #1F3A2C; color: #6FE0A2; font-weight: 600; }
+    .fm-prox { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: calc(100% - 40px); margin: 18px 20px 0; min-height: 52px; padding: 10px 14px; border-radius: 14px; border: 1px solid #2E2E45; background: #1C1C2E; color: #F4F4F7; font-size: 14px; font-family: inherit; text-align: left; cursor: pointer; box-sizing: border-box; }
+    .fm-prox span { color: #A4A4B8; font-size: 12.5px; white-space: nowrap; }
+    .fm-prox b { font-weight: 600; text-align: right; }
+    .fm-prox.sin { border: 1px dashed #5A4A22; background: #241F14; color: #F2B84B; } .fm-prox.sin span { color: #F2B84B; font-size: 14px; }
+    .fm-prox.vencida { background: #2E1A1F; border-color: #5A2630; } .fm-prox.vencida span { color: #FF8A85; }
+    .fm-prox.hoy { background: #2A2416; border-color: #5A4A22; } .fm-prox.hoy span { color: #F2B84B; }
+    .fm-sec { padding: 20px 20px 0; }
+    .fm-sec h4 { margin: 0 0 8px 4px; font-size: 12px; font-weight: 600; letter-spacing: 1px; color: #A4A4B8; }
+    .fm-card { background: #1C1C2E; border-radius: 16px; overflow: hidden; }
+    .fm-casa { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 15px; } .fm-casa span { color: #A4A4B8; font-size: 14px; }
+    .fm-dato { display: flex; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 1px solid #26263B; font-size: 15px; }
+    .fm-dato:last-child { border-bottom: none; }
+    .fm-dato span:first-child { color: #A4A4B8; } .fm-dato span:last-child { text-align: right; } .fm-dato a { color: #F4F4F7; }
+    .fm-ev { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #26263B; }
+    .fm-ev:last-child { border-bottom: none; }
+    .fm-ev-dot { width: 9px; height: 9px; border-radius: 50%; background: #6EA8FF; margin-top: 6px; flex-shrink: 0; }
+    .fm-ev-t { font-size: 14px; line-height: 1.4; } .fm-ev-f { font-size: 12px; color: #8E8EA6; margin-top: 2px; }
+    .fm-vacio { padding: 14px 16px; font-size: 14px; color: #8E8EA6; }
     /* Cambio de fase como hoja oscura desde abajo */
     #modal-fase { align-items: flex-end !important; padding: 0 !important; }
     #modal-fase > div { max-width: none !important; border-radius: 22px 22px 0 0 !important; background: #1A1A2B !important; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)) !important; }
@@ -3737,7 +3771,7 @@ async function loadAndRenderWaChat(){
       const failed = m.status === 'failed';
       const dt = new Date(m.created_at);
       const timeStr = dt.toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
-      const senderLabel = (isOut && m.sent_by && m.sent_by !== myEmail) ? ('<span class="wachat-sender">' + esc(m.sent_by.split('@')[0]) + '</span>') : '';
+      const senderLabel = isOut ? ('<span class="wachat-sender">' + esc(waRemitente(m.sent_by, myEmail)) + '</span>') : '';
       let content;
       if (m.message_type === 'image' && m.media_url) {
         content = '<img class="wachat-media-img" src="' + esc(m.media_url) + '" onclick="window.open(this.src,\'_blank\')">' + (m.body ? ('<div style="margin-top:4px;">' + esc(m.body) + '</div>') : '');
@@ -4170,13 +4204,29 @@ if (!window.__waFueraVentana[where]) return false;
 showToast('WhatsApp no deja mandarle texto: el cliente no ha escrito en las últimas 24 h. Usa el botón amarillo de arriba (reactivación o confirmación de cita). Tu texto se queda en la caja.', 'error', 7000);
 return true;
 }
+// 16-dic-2026: quién del equipo envió cada mensaje (todos ven la conversación completa)
+function waRemitente(sentBy, myEmail){
+  if (!sentBy) return 'Mangu (automático)';
+  if (myEmail && sentBy === myEmail) return 'Tú';
+  const u = (DB.users || []).find(function(x){ return x.email && String(x.email).toLowerCase() === String(sentBy).toLowerCase(); });
+  if (u && u.name) return String(u.name).split(' ')[0];
+  const pre = String(sentBy).split('@')[0];
+  return pre.charAt(0).toUpperCase() + pre.slice(1);
+}
 function renderReactivacionWarn(warn, data, where){
 if(!warn) return;
 const lastInbound = data.slice().reverse().find(function(m){ return m.direction === 'inbound'; });
 const lastInboundMs = lastInbound ? new Date(lastInbound.created_at).getTime() : 0;
 const fuera = !lastInbound || (Date.now() - lastInboundMs) > 24*3600000;
 window.__waFueraVentana[where] = fuera;
-if (!fuera) { warn.style.display = 'none'; warn.innerHTML = ''; return; }
+if (!fuera) {
+  // 16-dic-2026: barra verde con lo que queda de la ventana de 24 h
+  const restH = Math.floor((24*3600000 - (Date.now() - lastInboundMs)) / 3600000);
+  warn.style.display = 'block'; warn.style.background = '#E9F9EF'; warn.style.color = '#166534'; warn.style.borderBottomColor = '#C6EBD3';
+  warn.innerHTML = '🟢 Puedes escribirle libre · ' + (restH >= 1 ? 'quedan ' + restH + ' h' : 'queda menos de 1 h') + ' de la ventana de 24 h';
+  return;
+}
+warn.style.background = ''; warn.style.color = ''; warn.style.borderBottomColor = '';
 const yaEnviada = data.slice().reverse().find(function(m){ return m.template_name === REACTIVACION_TEMPLATE && m.status !== 'failed' && new Date(m.created_at).getTime() > lastInboundMs; });
 const base = lastInbound ? 'Han pasado más de 24h desde su último mensaje: WhatsApp no deja enviarle texto libre.' : 'El cliente no ha escrito: WhatsApp no deja enviarle texto libre.';
 warn.style.display = 'block';
@@ -4766,7 +4816,7 @@ const isOut = m.direction === 'outbound';
 const failed = m.status === 'failed';
 const dt = new Date(m.created_at);
 const timeStr = dt.toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
-const senderLabel = (isOut && m.sent_by && m.sent_by !== myEmail) ? ('<span class="cchat-sender">' + esc(m.sent_by.split('@')[0]) + '</span>') : '';
+const senderLabel = isOut ? ('<span class="cchat-sender">' + esc(waRemitente(m.sent_by, myEmail)) + '</span>') : '';
 let content;
 if (m.message_type === 'image' && m.media_url) {
 content = '<img src="' + esc(m.media_url) + '" onclick="window.open(this.src,\'_blank\')" style="display:block;max-width:220px;border-radius:8px;cursor:pointer;">' + (m.body ? ('<div style="margin-top:4px;">' + esc(m.body) + '</div>') : '');
@@ -9743,7 +9793,7 @@ const wa=waUnreadInfo(p);
       return `
       <div class="kanban-card" draggable="true" ondragstart="onDragStart(event,'${p.id}')" ondragend="onDragEnd(event)" id="kcard-${p.id}"${phase!=='Perdido'?` style="border-left:4px solid ${faseUrgenciaColor(dias)};"`:''}>
    
-        ${(ni.unread||wa.unread)?`<div class="kcard-badges">${ni.unread?`<span class="kcard-badge">📝 ${ni.newCount}</span>`:''}${wa.unread?`<span class="kcard-badge wa">💬</span>`:''}</div>`:''}     <h4 onclick="${phase==='Registro'?`editProspect('${p.id}')`:`openNotaRapida('${p.id}')`}" title="${phase==='Registro'?'Editar prospecto':'Ver notas'}">${esc(p.name)}</h4>
+        ${(ni.unread||wa.unread)?`<div class="kcard-badges">${ni.unread?`<span class="kcard-badge">📝 ${ni.newCount}</span>`:''}${wa.unread?`<span class="kcard-badge wa">💬</span>`:''}</div>`:''}     <h4 onclick="abrirTarjetaProspecto('${p.id}')" title="${phase==='Registro'?'Editar prospecto':'Ver notas'}">${esc(p.name)}</h4>
         <div class="kcard-info-row">
           <div>
             <p>${esc(p.prop||'\u2014')}</p>
@@ -10285,6 +10335,77 @@ function elegirMotivoFase(btn) {
   ta.value = btn.textContent;
   ta.style.borderColor = 'var(--border)';
   ta.focus();
+}
+
+// 16-dic-2026: ficha completa del prospecto (móvil). En computadora el nombre sigue
+// abriendo Editar (Registro) o Notas (demás fases), como antes.
+function abrirTarjetaProspecto(id){
+  const p = (DB.prospects || []).find(x => String(x.id) === String(id));
+  if (!p) return;
+  if (window.innerWidth <= 768) { openFichaMovil(id); return; }
+  if (p.phase === 'Registro') editProspect(id); else openNotaRapida(id);
+}
+function ensureFichaDom(){
+  if (document.getElementById('ficha-movil')) return;
+  const el = document.createElement('div');
+  el.id = 'ficha-movil';
+  el.innerHTML = '<div class="fm-top"><button type="button" class="fm-back" onclick="closeFichaMovil()">‹ Pipeline</button><button type="button" class="fm-edit" id="fm-edit">Editar</button></div><div id="ficha-movil-body"></div>';
+  document.body.appendChild(el);
+}
+function closeFichaMovil(){ const el = document.getElementById('ficha-movil'); if (el) el.classList.remove('open'); }
+async function openFichaMovil(id){
+  const p = (DB.prospects || []).find(x => String(x.id) === String(id));
+  if (!p) return;
+  ensureFichaDom();
+  const ini = String(p.name || '?').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const dias = daysInPhase(p);
+  const tel = waDigits(p.phone || '');
+  const color = PHASE_COLORS[p.phase] || '#8E8EA6';
+  const puedeMover = (!isCompliance() || p.phase === 'Proceso') && p.phase !== 'Perdido';
+  const acc = [
+    p.phone ? `<a class="fm-acc" href="tel:+${tel}"><span>📞</span>Llamar</a>` : '',
+    hasModule('whatsapp') ? `<button type="button" class="fm-acc wa" onclick="quickWAProspect('${p.id}')"><span>💬</span>WhatsApp</button>` : '',
+    `<button type="button" class="fm-acc" onclick="openNotaRapida('${p.id}')"><span>📝</span>Nota</button>`,
+    puedeMover ? `<button type="button" class="fm-acc" onclick="closeFichaMovil();openMoverSheet('${p.id}')"><span>➜</span>Mover</button>` : ''
+  ].filter(Boolean);
+  const st = accionEstado(p);
+  const accion = p.phase === 'Perdido' ? '' : (st === 'sin'
+    ? `<button type="button" class="fm-prox sin" onclick="openProximaAccion('${p.id}')"><span>Sin próxima acción</span><b>Definir +</b></button>`
+    : `<button type="button" class="fm-prox ${st}" onclick="openProximaAccion('${p.id}')"><span>${st === 'vencida' ? 'Vencida · ' + esc(fmtFechaCorta(p.proxima_accion_fecha)) : st === 'hoy' ? 'Hoy' : esc(fmtFechaCorta(p.proxima_accion_fecha))}</span><b>${esc(p.proxima_accion || '')}</b></button>`);
+  const fila = (k, v) => `<div class="fm-dato"><span>${k}</span><span>${v}</span></div>`;
+  const datos = [
+    fila('Teléfono', p.phone ? `<a href="tel:+${tel}">${esc(p.phone)}</a>` : '—'),
+    fila('Origen', esc(p.source || '—')),
+    fila('Asesor', esc(p.seller || '—')),
+    p.phase === 'Proceso' && p.proceso_etapa ? fila('Etapa', esc(p.proceso_etapa)) : '',
+    fila('Registrado', fmtDate((p.created_at || '').slice(0, 10)))
+  ].join('');
+  const casa = p.prop ? `<div class="fm-sec"><h4>CASA DE INTERÉS</h4><div class="fm-card fm-casa"><b>${esc(p.prop)}</b><span>${p.value ? fmtMoney(p.value) : ''}</span></div></div>` : '';
+  document.getElementById('fm-edit').onclick = function(){ editProspect(p.id); };
+  document.getElementById('ficha-movil-body').innerHTML = `
+    <div class="fm-head"><div class="fm-av" style="background:${color}33;color:#fff;">${esc(ini)}</div>
+      <h2>${esc(p.name)}</h2>
+      <div class="fm-tags"><span style="background:${color}33;">${esc(p.phase)}</span>${p.phase !== 'Perdido' ? `<span class="dias">${dias} día${dias === 1 ? '' : 's'} en la fase</span>` : ''}</div></div>
+    <div class="fm-accs" style="grid-template-columns:repeat(${acc.length},minmax(0,1fr));">${acc.join('')}</div>
+    ${accion}
+    ${casa}
+    <div class="fm-sec"><h4>DATOS</h4><div class="fm-card">${datos}</div></div>
+    <div class="fm-sec"><h4>HISTORIAL Y NOTAS</h4><div class="fm-card" id="fm-hist"><div class="fm-vacio">Cargando…</div></div></div>`;
+  document.getElementById('ficha-movil').classList.add('open');
+  document.getElementById('ficha-movil').scrollTop = 0;
+  // Las notas no vienen en la carga inicial: se piden aquí
+  try {
+    const { data } = await supabase.from('crm_prospects').select('notes').eq('id', p.id).single();
+    const lineas = String((data && data.notes) || '').split('\n').map(l => l.trim()).filter(Boolean).reverse().slice(0, 15);
+    const h = document.getElementById('fm-hist');
+    if (!h) return;
+    h.innerHTML = lineas.length ? lineas.map(l => {
+      const m = l.match(/^\[([^\]]+)\]\s*(.*)$/);
+      return `<div class="fm-ev"><span class="fm-ev-dot"></span><div><div class="fm-ev-t">${esc(m ? m[2] : l)}</div>${m ? `<div class="fm-ev-f">${esc(m[1])}</div>` : ''}</div></div>`;
+    }).join('') : '<div class="fm-vacio">Sin notas todavía.</div>';
+  } catch(e) {
+    const h = document.getElementById('fm-hist'); if (h) h.innerHTML = '<div class="fm-vacio">No se pudo cargar el historial.</div>';
+  }
 }
 
 // 16-dic-2026: hoja "Mover" (móvil). Paso 1: elegir fase. Paso 2: motivo (modal de cambio de fase).
