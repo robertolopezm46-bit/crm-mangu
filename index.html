@@ -1211,6 +1211,12 @@
     body #wachat-send, #conv-board #cchat-send { background: #25A55F !important; }
     .wa-nota-int { background: #241F14 !important; border-color: #5A4A22 !important; color: #F4E3BD !important; }
     .wa-nota-k { color: #F2B84B !important; } .wa-nota-t b { color: #F2B84B !important; } .wa-nota-f { color: #B59A62 !important; }
+    /* 16-dic-2026: conversación limpia en el celular — sin barras de instrucciones, solo el hilo */
+    #wachat-box #wachat-attr-box, #wachat-box .wachat-attr-box, #wachat-box .paso-bar, #wachat-box .qr-bar, #wachat-box #wa-lock-m { display: none !important; }
+    body #wachat-warn { font-size: 0 !important; padding: 6px 12px !important; }
+    body #wachat-warn:not(:has(button)) { display: none !important; }
+    body #wachat-warn button { font-size: 14px !important; }
+    body #wachat-warn br, body #wachat-warn .react-hint { display: none !important; }
     /* Dashboard con Citas y Cerrar sesión */
     #dashmkt-tabs .dash-citas-mob { display: inline-flex; align-items: center; }
     .mcit-tabs { display: flex; gap: 8px; margin: 0 0 14px; overflow-x: auto; scrollbar-width: none; }
