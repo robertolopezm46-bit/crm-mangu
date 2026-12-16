@@ -1210,6 +1210,41 @@
     body #wachat-send, #conv-board #cchat-send { background: #25A55F !important; }
     .wa-nota-int { background: #241F14 !important; border-color: #5A4A22 !important; color: #F4E3BD !important; }
     .wa-nota-k { color: #F2B84B !important; } .wa-nota-t b { color: #F2B84B !important; } .wa-nota-f { color: #B59A62 !important; }
+    /* ── Bandeja de WhatsApp (diseño aprobado) ── */
+    #section-whatsapp, #wachat-box { font-family: 'Inter', sans-serif; }
+    .mwa2-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 4px 12px; }
+    .mwa2-head h2 { margin: 0; font-size: 24px; font-weight: 700; color: #fff; font-family: 'Inter', sans-serif; }
+    .mwa2-head p { margin: 4px 0 0; font-size: 13px; color: #A4A4B8; }
+    .mwa2-head button { width: 44px; height: 44px; border: none; background: none; color: #C9C9D6; }
+    .mwa2-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 6px; }
+    .mwa2-chip { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #2E2E45; background: transparent; color: #F4F4F7; font-size: 13px; font-family: 'Inter', sans-serif; cursor: pointer; }
+    .mwa2-chip.on { background: #FFFFFF; color: #12121f; border-color: #FFFFFF; font-weight: 600; }
+    .mwa2-chip.rojo:not(.on) { background: #3A1C24; color: #FF8A85; border-color: #3A1C24; font-weight: 600; }
+    .mwa2-sel { padding: 0 12px; } .mwa2-sel select { width: auto !important; height: auto !important; min-height: 0 !important; margin: 0 !important; background: transparent !important; border: none !important; color: inherit !important; font: inherit !important; font-size: 13px !important; outline: none; -webkit-appearance: none; appearance: none; padding: 0 !important; }
+    .mwa2-sel::after { content: '▾'; margin-left: 4px; font-size: 11px; }
+    .mwa2-acc { display: flex; align-items: center; gap: 2px; }
+    .mwa2-tpl { width: auto !important; height: 34px !important; padding: 0 12px; border-radius: 17px; border: 1px solid #2E2E45 !important; color: #F4F4F7 !important; font-size: 13px; font-family: 'Inter', sans-serif; }
+    #section-whatsapp:not(.tab-plantillas) .wa-desktop-tabs { display: none !important; }
+    .mwa2-sel.on select { color: #12121f; }
+    .mwa2-h { margin: 16px 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 1px; color: #A4A4B8; font-family: 'Inter', sans-serif; }
+    .mwa2-h.rojo { color: #FF8A85; }
+    .mwa2-row { display: flex; gap: 12px; width: 100%; padding: 14px; margin-bottom: 10px; border-radius: 16px; border: none; background: #1C1C2E; color: #F4F4F7; text-align: left; font-family: 'Inter', sans-serif; cursor: pointer; box-sizing: border-box; }
+    .mwa2-row.urg { box-shadow: inset 0 0 0 1px #5A2630; }
+    .mwa2-av { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; }
+    .mwa2-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .mwa2-top { display: flex; justify-content: space-between; gap: 8px; } .mwa2-top b { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mwa2-t { font-size: 12px; color: #8E8EA6; white-space: nowrap; } .mwa2-t.rojo { color: #FF8A85; font-weight: 600; }
+    .mwa2-prev { font-size: 14px; color: #C9C9D6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mwa2-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+    .mwa2-tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; }
+    .mwa2-vacio { padding: 24px 0; text-align: center; color: #8E8EA6; font-size: 14px; }
+    /* Encabezado de la conversación: regresar, fase y responsable, llamar */
+    body #wachat-close { font-size: 0 !important; width: 44px; height: 44px; order: -1; margin-left: -10px; }
+    body #wachat-close::before { content: '‹'; font-size: 30px; line-height: 1; }
+    body #wachat-header { justify-content: flex-start !important; gap: 4px; }
+    body #wachat-header > div:first-child { flex: 1; min-width: 0; }
+    body #wachat-header .wachat-sub { font-size: 12px !important; opacity: 1 !important; color: #A4A4B8; }
+    #wachat-call { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #C9C9D6; }
     /* Ficha completa del prospecto */
     #ficha-movil { display: block; position: fixed; inset: 0; z-index: 950; background: #12121f; color: #F4F4F7; font-family: 'Inter', sans-serif; overflow-y: auto; -webkit-overflow-scrolling: touch; transform: translateX(100%); transition: transform .22s ease; padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom)); }
     #ficha-movil.open { transform: none; }
@@ -3708,6 +3743,7 @@ function ensureWaChatModalDom(){
     '      <div class="wachat-sub" id="wachat-sub"></div>',
     '    </div>',
     '    <button id="wachat-close" onclick="closeWaChatModal()">&times;</button>',
+    '    <a id="wachat-call" href="#" aria-label="Llamar" style="display:none;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>',
     '  </div>',
     '  <div id="wachat-attr-box" style="display:none;"></div>',
     '  <div id="wachat-warn" style="display:none;"></div>',
@@ -3815,6 +3851,15 @@ async function openWaChatModal(phone, displayName, prospectId){
 if(__waChatProspectId){ const __pSeen=(DB.prospects||[]).find(function(x){return String(x.id)===String(__waChatProspectId);}); if(__pSeen){ markWaSeen(__pSeen); if(isSectionActive('kanban')) renderKanban(); } }
   document.getElementById('wachat-title').textContent = displayName;
   document.getElementById('wachat-sub').textContent = '+' + __waChatToDigits;
+  // 16-dic-2026: en el celular, el subtítulo dice fase, quién atiende y la casa; y hay botón de llamar
+  if (window.innerWidth <= 768) {
+    const __pc = prospectId ? (DB.prospects || []).find(function(x){ return String(x.id) === String(prospectId); }) : null;
+    document.getElementById('wachat-sub').textContent = __pc
+      ? (__pc.phase + ' · atiende ' + waResponsableNombre(__pc.phase) + (__pc.prop ? ' · ' + __pc.prop : ''))
+      : 'Sin registrar · +' + __waChatToDigits;
+    const __call = document.getElementById('wachat-call');
+    if (__call) { __call.href = 'tel:+' + __waChatToDigits; __call.style.display = 'flex'; }
+  }
   document.getElementById('wachat-fallback').href = 'https://wa.me/' + __waChatToDigits;
   loadWaChatAttribution();
   document.getElementById('wachat-overlay').style.display = 'flex';
@@ -4078,101 +4123,79 @@ __mConvSearchQuery = (v||'').trim().toLowerCase();
 renderMobileConvBody(window.__convList || []);
 }
 
+// 16-dic-2026: bandeja móvil con el diseño aprobado — Todos / Sin respuesta / Míos / Por fase,
+// secciones "Esperando respuesta" y "Al día", cada chat con su fase y quién lo atiende.
+let __mwaFiltro = null;   // 'todos' | 'sin' | 'mios'
+let __mwaFase = '';       // '' | Registro | Visita | Proceso | Cierre | unreg
+function mwaSetFiltro(f){ __mwaFiltro = f; renderMobileConvBody(window.__convList || []); }
+function mwaSetFase(f){ __mwaFase = f; renderMobileConvBody(window.__convList || []); }
 async function renderMobileWhatsAppList(){
   const el = document.getElementById('mob-wa-list');
   if (!el) return;
   if (window.innerWidth > 768) return;
   const list = await loadConversationsBoardData();
   el.innerHTML = `
-    <div class="mwa-head">
-      <h2>WhatsApp</h2>
-      <button onclick="toggleMobileConvSearch()" aria-label="Buscar">
+    <div class="mwa2-head">
+      <div><h2>WhatsApp</h2><p>Línea ···1727 · todo el equipo la ve</p></div>
+      <span class="mwa2-acc"><button type="button" class="mwa2-tpl" onclick="showWaTab('plantillas')">Plantillas</button><button type="button" onclick="toggleMobileConvSearch()" aria-label="Buscar">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      </button>
+      </button></span>
     </div>
     <div class="mwa-search" id="mwa-search" style="display:none;"><input type="text" id="mwa-search-input" placeholder="Buscar por nombre o teléfono..." oninput="setMobileConvSearch(this.value)"></div>
-    <div class="mwa-insights" id="mwa-insights"></div>
-    <div class="wa-scope wa-scope-m" id="mwa-scope"></div>
-    <div class="mwa-filters" id="mwa-filters"></div>
+    <div class="mwa2-chips" id="mwa-filters"></div>
     <div id="mwa-rows"></div>
+    <div id="mwa-insights" style="display:none;"></div>
   `;
   renderMobileConvBody(list);
 }
 
 function renderMobileConvBody(list){
-  const insightsEl = document.getElementById('mwa-insights');
   const filtersEl = document.getElementById('mwa-filters');
   const rowsEl = document.getElementById('mwa-rows');
-  if (!insightsEl || !filtersEl || !rowsEl) return;
+  if (!filtersEl || !rowsEl) return;
+  list = list || [];
+  if (!__mwaFiltro) __mwaFiltro = isAdmin() ? 'todos' : 'mios';
+  const espera = c => mdEspera(c) > 0 && !c.volvioPerdido;
+  const nSin = list.filter(espera).length;
+  const nMios = list.filter(waEsMio).length;
+  const fases = [['','Por fase'],['Registro','Registro'],['Visita','Visita'],['Proceso','Proceso'],['Cierre','Cierre'],['unreg','Sin registrar']];
+  filtersEl.innerHTML =
+    `<button type="button" class="mwa2-chip ${__mwaFiltro==='todos'?'on':''}" onclick="mwaSetFiltro('todos')">Todos</button>` +
+    `<button type="button" class="mwa2-chip ${__mwaFiltro==='sin'?'on':''} ${nSin?'rojo':''}" onclick="mwaSetFiltro('sin')">Sin respuesta${nSin?' '+nSin:''}</button>` +
+    `<button type="button" class="mwa2-chip ${__mwaFiltro==='mios'?'on':''}" onclick="mwaSetFiltro('mios')">Míos${nMios?' '+nMios:''}</button>` +
+    `<label class="mwa2-chip mwa2-sel ${__mwaFase?'on':''}"><select onchange="mwaSetFase(this.value)" aria-label="Filtrar por fase">${fases.map(([v,t])=>`<option value="${v}"${__mwaFase===v?' selected':''}>${t}</option>`).join('')}</select></label>`;
 
-  const {active, expired} = computeConvInsights(list);
-  insightsEl.innerHTML = `
-    <div class="mwa-insight-tile"><div class="mwa-insight-num">${active}</div><div class="mwa-insight-label">Activas</div></div>
-    <div class="mwa-insight-tile crit"><div class="mwa-insight-num">${expired}</div><div class="mwa-insight-label">Fuera 24h</div></div>
-  `;
-
-  const __allConv = list;
-  list = waScopeFilter(list);
-  const counts = {};
-  list.forEach(c=>{
-    const m = convOriginMeta(c);
-    if (!counts[m.key]) counts[m.key] = {meta:m, n:0};
-    counts[m.key].n++;
+  const q = __mConvSearchQuery, qd = q.replace(/\D/g,'');
+  let fil = list.filter(c => {
+    if (__mwaFiltro === 'sin' && !espera(c)) return false;
+    if (__mwaFiltro === 'mios' && !waEsMio(c)) return false;
+    if (__mwaFase === 'unreg' && c.kind !== 'unreg') return false;
+    if (__mwaFase && __mwaFase !== 'unreg' && (c.kind === 'unreg' || c.phase !== __mwaFase)) return false;
+    if (q && !((c.name||'').toLowerCase().includes(q) || (qd && (c.phone||'').replace(/\D/g,'').includes(qd)))) return false;
+    return true;
   });
-  waRenderScope(filtersEl, 'mwa-scope', __allConv, 'm');
-  const chips = [`<button type="button" class="mwa-chip ${__mConvFilter==='all'?'active':''}" onclick="setMobileConvFilter('all')">Todos los orígenes <span class="cnt">${list.length}</span></button>`];
-  chips.push(...califFilterChips(list,__mConvFilter,'mwa-chip','setMobileConvFilter'));
-  Object.values(counts).sort((a,b)=>b.n-a.n).forEach(({meta,n})=>{
-    chips.push(`<button type="button" class="mwa-chip ${__mConvFilter===meta.key?'active':''}" onclick="setMobileConvFilter('${meta.key}')"><span class="dot" style="background:${meta.color}"></span>${esc(meta.label)} <span class="cnt">${n}</span></button>`);
-  });
-  filtersEl.innerHTML = chips.join('');
-
-  const __mq = __mConvSearchQuery;
-  const __mqDigits = __mq.replace(/\D/g,'');
-  let filtered = (__mConvFilter==='all' ? list : list.filter(c=>convMatchesFilter(c,__mConvFilter))).filter(c=>{
-    if (!__mq) return true;
-    const nameMatch = (c.name||'').toLowerCase().includes(__mq);
-    const phoneMatch = __mqDigits && (c.phone||'').replace(/\D/g,'').includes(__mqDigits);
-    return nameMatch || phoneMatch;
-  });
-  const __mOldestFirst = __mConvFilter === 'unreg';
-  if (__mConvFilter === 'calif_pendiente') filtered = filtered.slice().sort((a,b)=>new Date(a.atencion_pendiente_desde)-new Date(b.atencion_pendiente_desde));
-  if (__mOldestFirst) {
-    filtered = filtered.slice().sort((a,b)=>{
-      const ta = a.lastAt ? new Date(a.lastAt).getTime() : 0;
-      const tb = b.lastAt ? new Date(b.lastAt).getTime() : 0;
-      return ta - tb;
-    });
-  }
-  if (!filtered.length) {
-    rowsEl.innerHTML = '<div class="mcit-empty">Sin conversaciones</div>';
-    return;
-  }
-  rowsEl.innerHTML = (__mOldestFirst ? '<div class="mwa-list-hint">Ordenado por más antiguos primero, para no perder leads viejos sin registrar</div>' : '') + filtered.map(c=>{
-    const meta = convOriginMeta(c);
-    const time = _waTimeLabel(c.lastAt);
-    const [g1,g2] = c.kind==='unreg' ? ['#f5c451','#e8a33d'] : _waColorFor(c.name);
-    const initials = c.kind==='unreg' ? '🆕' : _waInitials(c.name);
-    const clickArgs = c.kind==='unreg'
-      ? `'${c.phone}','${c.name}',null`
-      : `'${c.phone}', null, '${c.id}'`;
-    return `<div class="mwa-row" onclick="openWaChatModal(${clickArgs})">
-      <div class="mwa-avatar" style="background:linear-gradient(135deg,${g1},${g2});">${initials}</div>
-      <div class="mwa-body">
-        <div class="mwa-name">${esc(c.name)}</div>
-        <div class="mwa-preview">${esc(c.lastBody||'Sin mensajes')}</div>
-        ${califRow(c)}
-        ${waRespRow(c)}
-        ${c.adReferral ? `<div class="mwa-ad" style="font-size:11px;color:#8a5a00;margin-top:2px;"><span class="mangu-attr-badge" style="background:#4338CA;">META ADS</span>📢 ${esc(c.adReferral.headline||'Anuncio')}</div>` : ''}
-        ${c.siteProperty ? `<div class="mwa-site-prop" style="font-size:11px;color:#0a6e4a;margin-top:2px;"><span class="mangu-attr-badge" style="background:#0a6e4a;">SITIO WEB</span>🏠 ${esc(c.siteProperty)}</div>` : ''}
-        ${c.googleAdsInterest ? `<div class="mwa-gads" style="font-size:11px;color:var(--src-google);margin-top:2px;"><span class="mangu-attr-badge" style="background:var(--src-google);">GOOGLE ADS</span>🔍 Google Ads</div>` : ''}
-        <span class="mwa-origin-badge" style="background:${meta.color}">${esc(meta.abbr)}</span>
-      </div>
-      <div class="mwa-right">
-        <span class="mwa-time ${time.cls}">${time.text}</span>
-      </div>
-    </div>`;
-  }).join('');
+  if (!fil.length) { rowsEl.innerHTML = '<div class="mwa2-vacio">Sin conversaciones</div>'; return; }
+  const esperando = fil.filter(espera).sort((a,b)=>new Date(a.lastAt)-new Date(b.lastAt));
+  const alDia = fil.filter(c=>!espera(c)).sort((a,b)=>new Date(b.lastAt||0)-new Date(a.lastAt||0));
+  const COL = {Registro:['#1E2E47','#A9CBFF'], Visita:['#2D2647','#D9C8FF'], Proceso:['#3A2F17','#F2D08A'], Cierre:['#16291F','#9FE3BD']};
+  const fila = (c, urgente) => {
+    const [bg, fg] = c.kind==='unreg' ? ['#2A2A40','#C9C9D6'] : (COL[c.phase] || ['#2A2A40','#C9C9D6']);
+    const ini = c.kind==='unreg' ? 'N' : _waInitials(c.name);
+    const tiempo = urgente ? 'hace ' + waAtoradoTexto(mdEspera(c)) : _waTimeLabel(c.lastAt).text;
+    const etiqueta = c.kind==='unreg' ? 'Sin registrar · Alfredo' : `${esc(c.phase||'')} · ${esc(waResponsableNombre(c.phase))}`;
+    const clickArgs = c.kind==='unreg' ? `'${c.phone}','${esc(String(c.name||'').replace(/['"\\]/g,''))}',null` : `'${c.phone}', null, '${c.id}'`;
+    return `<button type="button" class="mwa2-row ${urgente?'urg':''}" onclick="openWaChatModal(${clickArgs})">
+      <span class="mwa2-av" style="background:${bg};color:${fg};">${esc(ini)}</span>
+      <span class="mwa2-main">
+        <span class="mwa2-top"><b>${esc(c.name)}</b><span class="mwa2-t ${urgente?'rojo':''}">${tiempo}</span></span>
+        <span class="mwa2-prev">${esc(c.lastBody||'Sin mensajes')}</span>
+        <span class="mwa2-tags"><span class="mwa2-tag" style="background:${bg};color:${fg};">${etiqueta}</span>${c.volvioPerdido?'<span class="mwa2-tag" style="background:#3A1C24;color:#FF8A85;">Volvió de Perdido</span>':''}</span>
+      </span>
+    </button>`;
+  };
+  rowsEl.innerHTML =
+    (esperando.length ? `<h3 class="mwa2-h rojo">ESPERANDO RESPUESTA</h3>${esperando.map(c=>fila(c,true)).join('')}` : '') +
+    (alDia.length ? `<h3 class="mwa2-h">AL DÍA</h3>${alDia.map(c=>fila(c,false)).join('')}` : '');
 }
 
 function setMobileConvFilter(key){
