@@ -412,6 +412,7 @@
   .mf-chip.on{border-color:var(--gold);background:#FBF3DF;font-weight:600;}
   #mover-sheet{display:none;}
   #ficha-movil{display:none;}
+  #res-visita{display:none;}
   .kbtn-notes{background:var(--surface);color:var(--text);border:1px solid var(--border);}
   .kbtn-phase-wrap{position:relative;flex:1 1 auto;min-width:0;}
   .kbtn-phase-wrap .phase-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-muted);pointer-events:none;}
@@ -1108,6 +1109,33 @@
     .mv-op.perdido { background: transparent; border-color: transparent; color: #FF8A85; min-height: 46px; }
     .mv-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
     .mv-cancel { width: 100%; height: 50px; margin-top: 6px; border: none; border-radius: 14px; background: #2A2A40; color: #F4F4F7; font-size: 15px; font-weight: 600; font-family: inherit; }
+    /* Citas: botones por cita */
+    .mcit-btns { display: flex; gap: 8px; margin-top: 12px; } .mcit-btns .mcit-b { flex: 1 1 0; min-width: 0; }
+    .mcit-b { display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 12px; border: none; background: #2A2A40; color: #F4F4F7; font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif; text-decoration: none; cursor: pointer; }
+    .mcit-b.wa { background: #1F3A2C; color: #6FE0A2; }
+    .mcit-day.active { background: #FFFFFF !important; color: #12121f !important; } .mcit-day.active .d-name, .mcit-day.active .d-num { color: #12121f !important; }
+    .mcit-b.res { background: #FFFFFF; color: #12121f; font-weight: 700; }
+    .mcit-cancel { display: block; margin: 8px auto 0; background: none; border: none; color: #FF8A85; font-size: 12.5px; font-family: 'Inter', sans-serif; padding: 6px; cursor: pointer; }
+    /* Resultado de la visita */
+    #res-visita { display: flex; position: fixed; inset: 0; z-index: 1100; background: rgba(5,5,12,0.6); align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    #res-visita.open { opacity: 1; pointer-events: auto; }
+    #res-visita .rv-panel { width: 100%; max-height: 92vh; overflow-y: auto; background: #1A1A2B; border-radius: 22px 22px 0 0; padding: 18px 20px calc(20px + env(safe-area-inset-bottom)); color: #F4F4F7; font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    .rv-top { display: flex; justify-content: space-between; align-items: center; }
+    .rv-top h3 { margin: 0; font-size: 20px; font-weight: 700; color: #fff; }
+    .rv-x { width: 44px; height: 44px; border: none; background: none; color: #C9C9D6; font-size: 18px; }
+    .rv-sub { margin: 2px 0 16px; font-size: 14px; color: #A4A4B8; }
+    .rv-lbl { font-size: 14px; font-weight: 600; margin: 16px 0 8px; } .rv-lbl span { color: #FF8A85; }
+    .rv-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .rv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rv-op { min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid #2E2E45; background: #20203A; color: #F4F4F7; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .rv-chips .rv-op { min-height: 40px; border-radius: 20px; font-weight: 500; }
+    .rv-op.on { border: 2px solid #F2B84B; background: #2A2416; }
+    .rv-op.ok.on { border-color: #4CD18A; background: #16291F; color: #9FE3BD; }
+    .rv-op.mid.on { border-color: #F2B84B; background: #2A2416; color: #F2D08A; }
+    .rv-op.no.on { border-color: #FF8A85; background: #2E1A1F; color: #FFB3B3; }
+    #rv-txt { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid #2E2E45; background: #12121f; color: #F4F4F7; font-size: 16px; padding: 12px; font-family: inherit; resize: none; outline: none; }
+    .rv-aviso { margin: 14px 0; padding: 12px 14px; border-radius: 12px; background: #1A2A22; color: #CFF2DD; font-size: 13px; }
+    .rv-save { width: 100%; height: 52px; border: none; border-radius: 14px; background: #FFFFFF; color: #12121f; font-size: 16px; font-weight: 700; font-family: inherit; }
     /* Ficha completa del prospecto */
     #ficha-movil { display: block; position: fixed; inset: 0; z-index: 950; background: #12121f; color: #F4F4F7; font-family: 'Inter', sans-serif; overflow-y: auto; -webkit-overflow-scrolling: touch; transform: translateX(100%); transition: transform .22s ease; padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom)); }
     #ficha-movil.open { transform: none; }
@@ -4919,6 +4947,80 @@ function _canceladaBadgeHtml(c){
   if (c.cancelada) return '<span class="badge" style="background:#FEE2E2;color:#991B1B;margin-left:6px;">✕ Cancelada</span>';
   return '';
 }
+// 16-dic-2026: botones de cada cita en el celular.
+// Futura: WhatsApp (confirmar) · Cómo llegar · Reagendar, y "Cancelar cita" como liga.
+// Visita que ya pasó: "Anotar resultado de la visita".
+function _citaBotonesHtml(c, esFutura, p){
+  if (esFutura) {
+    const wp = (typeof webPropsDB !== 'undefined' && c.prop) ? webPropsDB.find(x => x.titulo === String(c.prop).split('—')[0].trim()) : null;
+    const dir = wp ? (wp.direccion || wp.ubicacion || '') : '';
+    const q = encodeURIComponent((dir || String(c.prop || '').split('—')[0].trim()) + (dir ? '' : ' Pachuca Hidalgo'));
+    return `<div class="mcit-btns">
+      ${p && p.phone ? `<button type="button" class="mcit-b wa" onclick="quickWAProspect('${p.id}')">WhatsApp</button>` : ''}
+      <a class="mcit-b" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Cómo llegar</a>
+      <button type="button" class="mcit-b" onclick="editarCita('${c.id}')">Reagendar</button>
+    </div><button type="button" class="mcit-cancel" onclick="cancelarCita('${c.id}')">Cancelar cita</button>`;
+  }
+  if (_tipoCita(c) === 'visita' && p && p.phase === 'Visita') {
+    return `<div class="mcit-btns"><button type="button" class="mcit-b res" onclick="openResultadoVisita('${p.id}','${esc(String(c.prop||'').split('—')[0].trim().replace(/['"\\]/g,''))}')">Anotar resultado de la visita</button></div>`;
+  }
+  return '';
+}
+
+// 16-dic-2026: "Resultado de la visita" con 3 botones grandes. Se guarda como nota
+// marcada "resultado de la visita", así que le llega por WhatsApp a Robert, Alfredo y Nayeli.
+let _resVisita = { id: null, como: '', paso: '' };
+function openResultadoVisita(id, casa){
+  const p = (DB.prospects || []).find(x => String(x.id) === String(id));
+  if (!p) return;
+  _resVisita = { id: p.id, como: '', paso: '' };
+  let el = document.getElementById('res-visita');
+  if (!el) { el = document.createElement('div'); el.id = 'res-visita'; document.body.appendChild(el); }
+  const op = (grupo, v, cls) => `<button type="button" class="rv-op ${cls||''}" data-g="${grupo}" onclick="elegirResVisita('${grupo}', this)">${v}</button>`;
+  el.innerHTML = `<div class="rv-panel">
+    <div class="rv-top"><h3>Resultado de la visita</h3><button type="button" class="rv-x" onclick="closeResultadoVisita()" aria-label="Cerrar">✕</button></div>
+    <p class="rv-sub">${esc(p.name)}${casa ? ' · ' + esc(casa) : (p.prop ? ' · ' + esc(p.prop) : '')}</p>
+    <div class="rv-lbl">¿Cómo le fue? <span>*</span></div>
+    <div class="rv-3">${op('como','Le gustó','ok')}${op('como','Lo piensa','mid')}${op('como','No le gustó','no')}</div>
+    <div class="rv-lbl">Siguiente paso <span>*</span></div>
+    <div class="rv-chips">${op('paso','Pasar a Proceso')}${op('paso','Otra visita')}${op('paso','Mostrar otra casa')}${op('paso','Seguimiento por WhatsApp')}</div>
+    <div class="rv-lbl">Comentarios de la visita <span>*</span></div>
+    <textarea id="rv-txt" rows="4" placeholder="Qué le gustó, qué no, dudas, presupuesto…"></textarea>
+    <div class="rv-aviso">Al guardar, el resultado llega por WhatsApp a Robert, Alfredo y Nayeli.</div>
+    <button type="button" class="rv-save" onclick="guardarResultadoVisita()">Guardar resultado</button>
+  </div>`;
+  el.classList.add('open');
+}
+function closeResultadoVisita(){ const el = document.getElementById('res-visita'); if (el) el.classList.remove('open'); }
+function elegirResVisita(grupo, btn){
+  _resVisita[grupo] = btn.textContent;
+  document.querySelectorAll('#res-visita .rv-op[data-g="' + grupo + '"]').forEach(b => b.classList.toggle('on', b === btn));
+}
+async function guardarResultadoVisita(){
+  const txt = (document.getElementById('rv-txt').value || '').trim();
+  if (!_resVisita.como) { showToast('Elige cómo le fue', 'error'); return; }
+  if (!_resVisita.paso) { showToast('Elige el siguiente paso', 'error'); return; }
+  if (!txt) { showToast('Escribe los comentarios de la visita', 'error'); document.getElementById('rv-txt').focus(); return; }
+  const { id, como, paso } = _resVisita;
+  closeResultadoVisita();
+  // Reutiliza la nota rápida con la casilla "resultado de la visita" marcada
+  _notaProspectId = id;
+  document.getElementById('modal-nota-texto').value = `${como}. Siguiente paso: ${paso}. ${txt}`;
+  const w = document.getElementById('modal-nota-resultado-wrap'), cb = document.getElementById('modal-nota-resultado');
+  if (w) w.style.display = 'flex';
+  if (cb) cb.checked = true;
+  await saveNotaRapida();
+  if (paso === 'Pasar a Proceso') {
+    const p = (DB.prospects || []).find(x => String(x.id) === String(id));
+    if (p && p.phase === 'Visita') {
+      openFaseModal(p, 'Visita', 'Proceso');
+      const ta = document.getElementById('modal-fase-comment');
+      if (ta) ta.value = `${como}. ${txt}`;
+    }
+  }
+  if (isSectionActive('citas')) renderMobileCitas();
+}
+
 function renderMobileCitas(){
   const el = document.getElementById('mob-citas-view');
   if (!el) return;
@@ -4969,12 +5071,12 @@ function renderMobileCitas(){
     return `<div class="mcit-item">
       <div class="mcit-item-head">
         <span class="mcit-dot ${tipo}"></span>
-        <span class="mcit-time">${c.date} · ${c.time||''}</span>
+        <span class="mcit-time">${fmtFechaCorta(c.date)} · ${c.time||''}</span>
         <span class="mcit-type">${tipoLabel[tipo]}</span>${_asistenciaBadgeHtml(c)}
         </div>
       <div class="mcit-name">${esc(p ? p.name : 'Prospecto')}</div>
       <div class="mcit-prop">${esc((c.prop||'').split('—')[0].trim())}</div>
-      <div style="margin-top:8px;display:flex;gap:8px;"><button type="button" class="btn-sm btn-edit" onclick="editarCita('${c.id}')">Editar</button><button type="button" class="btn-sm btn-del" onclick="cancelarCita('${c.id}')">Cancelar cita</button></div>
+      ${_citaBotonesHtml(c, true, p)}
     </div>`;
   }).join('') : '<div class="mcit-empty">No hay próximas citas</div>';
 
@@ -4992,18 +5094,18 @@ function renderMobileCitas(){
         </div>
       <div class="mcit-name">${esc(p ? p.name : 'Prospecto')}</div>
       <div class="mcit-prop">${esc((c.prop||'').split('—')[0].trim())}</div>
-      ${(!c.cancelada && esFutura) ? `<div style="margin-top:8px;display:flex;gap:8px;"><button type="button" class="btn-sm btn-edit" onclick="editarCita('${c.id}')">Editar</button><button type="button" class="btn-sm btn-del" onclick="cancelarCita('${c.id}')">Cancelar cita</button></div>` : ''}
+      ${c.cancelada ? '' : _citaBotonesHtml(c, esFutura, p)}
     </div>`;
   }).join('') : '<div class="mcit-empty">Sin citas para este día</div>';
 
   el.innerHTML = `
     <div class="mcit-head" style="display:flex;align-items:center;justify-content:space-between;"><h2>Citas</h2><button type="button" class="mcit-add-btn" onclick="openMobileAgendarCita()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Agendar</button></div>
-    <div class="mcit-upcoming" style="margin-bottom:24px;">
-      <div style="font-size:13px;font-weight:600;color:#8888A5;text-transform:uppercase;letter-spacing:1px;margin:0 0 10px;">Próximas Citas</div>
+    <div class="mcit-strip">${stripHtml}</div>
+    <div class="mcit-list" style="margin-bottom:24px;">${listHtml}</div>
+    <div class="mcit-upcoming">
+      <div style="font-size:12px;font-weight:600;color:#A4A4B8;text-transform:uppercase;letter-spacing:1px;margin:0 0 10px 4px;">Próximas citas</div>
       <div class="mcit-list">${upcomingHtml}</div>
     </div>
-    <div class="mcit-strip">${stripHtml}</div>
-    <div class="mcit-list">${listHtml}</div>
   `;
 }
 function setMobileCitasDate(iso){
