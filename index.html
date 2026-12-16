@@ -11285,8 +11285,16 @@ function updateWpEstatusFilterUI(){
   else if (vals.length === 1) label.textContent = WP_ESTATUS_LABELS[vals[0]] || vals[0];
   else label.textContent = vals.length + ' estatus';
 }
+// 15-dic-2026: solo Disponible y Preventa se pueden juntar; Reservada y Vendida se ven solas.
+const WP_ESTATUS_GRUPO = { disponible:'venta', preventa:'venta', reservada:'reservada', vendida:'vendida' };
+function wpToggleEstatusFiltro(val){
+  if (_wpFilterEstatus.has(val)) { _wpFilterEstatus.delete(val); return; }
+  const g = WP_ESTATUS_GRUPO[val] || val;
+  Array.from(_wpFilterEstatus).forEach(function(x){ if ((WP_ESTATUS_GRUPO[x] || x) !== g) _wpFilterEstatus.delete(x); });
+  _wpFilterEstatus.add(val);
+}
 function toggleWpEstatusFilterVal(val){
-  if (_wpFilterEstatus.has(val)) _wpFilterEstatus.delete(val); else _wpFilterEstatus.add(val);
+  wpToggleEstatusFiltro(val);
   renderWebProps();
 }
 function clearWpEstatusFilter(){
@@ -11296,7 +11304,7 @@ function clearWpEstatusFilter(){
   if (panel) panel.style.display = 'none';
 }
 function filterWebPropsByEstatus(estatusVal){
-  if (_wpFilterEstatus.has(estatusVal)) _wpFilterEstatus.delete(estatusVal); else _wpFilterEstatus.add(estatusVal);
+  wpToggleEstatusFiltro(estatusVal);
   renderWebProps();
 }
 // ── 30-oct-2026: interés por propiedad (últimos 30 días) y "ficha completa" ──
@@ -11379,7 +11387,7 @@ function renderWebProps(){
     const vend = webPropsDB.filter(p=>p.estatus==='vendida').length;
     const chip = (label,val,color,estatusVal)=>{
       const active = _wpFilterEstatus.has(estatusVal);
-      return `<div onclick="filterWebPropsByEstatus('${estatusVal}')" style="cursor:pointer;background:${active?color:'var(--surface2)'};border-radius:8px;padding:8px 14px;font-size:12px;transition:background .15s;${active?'box-shadow:0 0 0 2px '+color+';':''}" title="Click para filtrar (selección múltiple)"><span style="font-weight:700;color:${active?'#fff':color};font-size:16px;">${val}</span> <span style="${active?'color:#fff;':''}">${label}</span></div>`;
+      return `<div onclick="filterWebPropsByEstatus('${estatusVal}')" style="cursor:pointer;background:${active?color:'var(--surface2)'};border-radius:8px;padding:8px 14px;font-size:12px;transition:background .15s;${active?'box-shadow:0 0 0 2px '+color+';':''}" title="Click para filtrar (Disponibles y Preventa se pueden juntar)"><span style="font-weight:700;color:${active?'#fff':color};font-size:16px;">${val}</span> <span style="${active?'color:#fff;':''}">${label}</span></div>`;
     };
     stats.innerHTML = chip('Disponibles',disp,'var(--success)','disponible') + chip('Reservadas',res,'#b45309','reservada') + chip('Preventa',prev,'var(--warning, #d97706)','preventa') + chip('Vendidas',vend,'var(--navy)','vendida');
   }
