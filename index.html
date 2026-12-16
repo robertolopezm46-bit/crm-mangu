@@ -824,6 +824,33 @@
   #conv-board .mwa2-tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; }
   #conv-board .mwa2-vacio { padding: 24px 0; text-align: center; color: #8E8EA6; font-size: 14px; }
   }
+  /* Sitio Web en escritorio, oscuro y limpio (16-dic-2026) */
+  body.tema-oscuro #section-sitioweb #wp-grid { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)) !important; gap:18px !important; }
+  body.tema-oscuro .wpd-card { background:#1C1C2E !important; border:none !important; border-radius:16px !important; box-shadow:none !important; color:#F4F4F7; }
+  body.tema-oscuro .wpd-card > div:first-child > img, body.tema-oscuro .wpd-card > div:first-child > div:first-child { height:180px !important; }
+  body.tema-oscuro .wpd-card > div:first-child > div[style*="surface2"] { background:#26263B !important; color:#8E8EA6 !important; }
+  body.tema-oscuro .wpd-card strong { font-size:16px !important; font-weight:600; }
+  body.tema-oscuro .wpd-card .wpd-precio { color:#F4F4F7 !important; font-size:18px !important; }
+  body.tema-oscuro .wpd-card [style*="color:var(--text-muted)"] { color:#A4A4B8 !important; }
+  body.tema-oscuro .wpd-card .wpi { background:#23233A !important; border:none !important; color:#C9C9D6; border-radius:10px; }
+  body.tema-oscuro .wpd-card .wpi b, body.tema-oscuro .wpd-card .wpi-lbl { color:#C9C9D6 !important; }
+  body.tema-oscuro .wpd-card .wpf { border-radius:10px; }
+  body.tema-oscuro .wpd-card .wpf.falta { background:#2A2416 !important; color:#F2D08A !important; border:none !important; }
+  body.tema-oscuro .wpd-card .wpf.ok { background:#16291F !important; color:#6FE0A2 !important; border:none !important; }
+  .wpd-wa { width:100%; height:40px; margin:2px 0 8px; border:none; border-radius:10px; background:#1F3A2C; color:#6FE0A2; font:600 13px 'Inter',sans-serif; cursor:pointer; }
+  body.tema-oscuro .wpd-card .wp-acciones button { height:36px; padding:0 10px !important; border:none !important; border-radius:10px !important; background:#2A2A40 !important; color:#F4F4F7 !important; font:600 12.5px 'Inter',sans-serif !important; white-space:nowrap; }
+  body.tema-oscuro .wpd-card .wp-acciones button.wpd-editar { background:#FFFFFF !important; color:#12121f !important; }
+  body.tema-oscuro .wpd-card .wp-acciones button[onclick^="deleteWebProp"] { background:#3A1C24 !important; color:#FF8A85 !important; }
+  body.tema-oscuro .wpd-card > div:last-child > div[style*="border-top"] { border-top-color:#2E2E45 !important; }
+  body.tema-oscuro .wpd-card a[style*="border:1px solid var(--navy)"] { background:#23233A !important; border:none !important; color:#F4F4F7 !important; }
+  body.tema-oscuro .wpd-card span[style*="dashed"] { border-color:#2E2E45 !important; color:#8E8EA6 !important; }
+  body.tema-oscuro .wpd-card a[href^="https://mangu.mx"] { color:#F4F4F7 !important; }
+  @media (min-width:769px){ body.tema-oscuro #wp-stats { background:#1C1C2E; border-radius:16px; padding:6px; gap:6px !important; display:inline-flex !important; } }
+  body.tema-oscuro #wp-stats > div { border-radius:12px !important; color:#C9C9D6; box-shadow:none !important; }
+  body.tema-oscuro #wp-stats > div[style*="surface2"] { background:transparent !important; }
+  body.tema-oscuro #wp-stats > div [style*="navy"] { color:#F4F4F7 !important; }
+  body.tema-oscuro #section-sitioweb .wp-toolbar select, body.tema-oscuro #wp-filter-estatus-btn, body.tema-oscuro #btn-wp-select-mode { background:#1C1C2E !important; color:#F4F4F7 !important; border-color:#2E2E45 !important; border-radius:10px !important; }
+  body.tema-oscuro #wp-filter-estatus-panel { background:#1C1C2E !important; border-color:#2E2E45 !important; color:#F4F4F7; }
   /* Mi día — Atender hoy, meta y expedientes (16-dic-2026) */
   body .md-sec.md-sec-urg > h2, body.tema-oscuro .md-sec.md-sec-urg > h2 { color:#FF8A85 !important; text-transform:uppercase; font-size:12px !important; letter-spacing:1px; font-weight:600 !important; }
   .md-ats { display:flex; flex-direction:column; gap:8px; }
@@ -6741,7 +6768,7 @@ function showSection(id){
   document.getElementById('topbar-title').textContent=sectionTitles[id];
   updateMobileNav(id);
   // 16-dic-2026: pantallas del día a día en oscuro (igual que el celular)
-  document.body.classList.toggle('tema-oscuro', ['midia','kanban','whatsapp','citas','dashboard'].includes(id));
+  document.body.classList.toggle('tema-oscuro', ['midia','kanban','whatsapp','citas','dashboard','sitioweb'].includes(id));
   // Búsqueda visible en todos los módulos (global)
   document.getElementById('search-input').style.display='';
   document.getElementById('search-input').placeholder = (id==='kanban' && _kanbanView==='lista') ? 'Buscar prospecto...' : 'Buscar en todo el CRM...';
@@ -12647,17 +12674,17 @@ function renderWebProps(){
 
   if (!props.length) { grid.innerHTML = '<p style="color:var(--text-muted);font-size:13px;padding:24px 0;">Sin propiedades. Crea la primera con el botón de arriba.</p>'; return; }
 
-  const badge = e => e==='disponible' ? '<span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Disponible</span>'
-    : e==='reservada' ? '<span style="background:#fef9c3;color:#854d0e;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Reservada</span>'
-    : e==='preventa' ? '<span style="background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Preventa</span>'
-    : e==='vendida' ? '<span style="background:#e2e8f0;color:#475569;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Vendida</span>'
+  const badge = e => e==='disponible' ? '<span style="background:#16291F;color:#6FE0A2;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:600;white-space:nowrap;">Disponible</span>'
+    : e==='reservada' ? '<span style="background:#3A2F17;color:#F2D08A;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:600;white-space:nowrap;">Reservada</span>'
+    : e==='preventa' ? '<span style="background:#1E2E47;color:#A9CBFF;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:600;white-space:nowrap;">Preventa</span>'
+    : e==='vendida' ? '<span style="background:#2A2A40;color:#C9C9D6;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:600;white-space:nowrap;">Vendida</span>'
     : '<span style="background:#e2e8f0;color:#475569;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">'+esc(e)+'</span>';
 
   // 16-dic-2026: en el celular, Sitio Web es solo de consulta (editar y subir fotos: computadora)
   if (window.innerWidth <= 768) { grid.innerHTML = props.map(p => wpCardMovil(p, badge)).join(''); return; }
   grid.innerHTML = props.map(p => {
     const portada = (p.fotos && p.fotos.length) ? `<img src="${esc(p.fotos[0])}" style="width:100%;height:160px;object-fit:cover;" alt="">` : '<div style="width:100%;height:160px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:12px;">Sin fotos</div>';
-    return `<div class="card" style="padding:0;overflow:hidden;${p.activa?'':'opacity:0.55;'}${(_wpSelectMode&&_wpSelectedIds.has(String(p.id)))?'box-shadow:0 0 0 2px var(--danger);':''}">
+    return `<div class="card wpd-card" style="padding:0;overflow:hidden;${p.activa?'':'opacity:0.55;'}${(_wpSelectMode&&_wpSelectedIds.has(String(p.id)))?'box-shadow:0 0 0 2px var(--danger);':''}">
       <div style="position:relative;">${portada}
         ${_wpSelectMode?`<div style="position:absolute;top:8px;left:8px;background:#fff;border-radius:4px;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.3);"><input type="checkbox" class="wp-select-chk" data-id="${esc(p.id)}" onclick="toggleWpPropSelect('${escJs(p.id)}')" ${_wpSelectedIds.has(String(p.id))?'checked':''}></div>`:''}
         ${(!_wpSelectMode&&(p.destacada||p.es_nuevo))?`<div style="position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
@@ -12670,16 +12697,14 @@ function renderWebProps(){
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
           <strong style="font-size:14px;">${esc(p.titulo)}</strong>${badge(p.estatus)}${(p.estatus==='vendida' && p.vendida_por==='otra_inmobiliaria') ? '<span style="font-size:10.5px;font-weight:600;color:#b45309;background:#fef3c7;border-radius:10px;padding:2px 8px;margin-left:6px;white-space:nowrap;">Otra inmobiliaria</span>' : ''}
         </div>
-        <div style="font-size:17px;font-weight:700;color:var(--navy);margin-bottom:4px;">${fmtPrecio(p.precio)}</div>
+        <div class="wpd-precio" style="font-size:17px;font-weight:700;color:var(--navy);margin-bottom:4px;">${fmtPrecio(p.precio)}</div>
         ${(p.ubicacion||p.direccion)?`<div style="font-size:12px;color:var(--text-muted);margin-bottom:2px;"><span style="color:#DC2626;">📍</span> ${esc(p.ubicacion||p.direccion)}</div>`:''}
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">${p.recamaras||0} rec · ${p.banos||0} baños · ${p.m2_construccion||0} m²<span title="Visitantes únicos por día de la ficha en mangu.mx, sin robots (contador reiniciado el 30-oct-2026)"> · 👁 ${(p.vistas||0).toLocaleString('es-MX')} vista${(p.vistas||0)===1?'':'s'}</span></div>
         ${interesFichaHTML(p)}
         ${p.planta_baja?`<div style="font-size:10.5px;color:#15803D;margin-bottom:8px;font-weight:700;">♿ Apta para personas de la tercera edad o con discapacidad</div>`:''}
-        ${(p.amenidades&&p.amenidades.length)?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">${p.amenidades.map(a=>`<span style="background:#F0FDF4;color:#15803D;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;">${esc(a)}</span>`).join('')}</div>`:''}
-        ${(p.accesorios&&p.accesorios.length)?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;">${p.accesorios.map(a=>`<span style="background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;">${esc(a)}</span>`).join('')}</div>`:''}
-        ${p.descripcion?`<div style="font-size:11.5px;color:var(--text-muted);white-space:pre-line;margin-bottom:10px;max-height:54px;overflow:hidden;">${renderRichText(p.descripcion)}</div>`:''}
+        ${(p.estatus!=='vendida'&&p.activa)?`<button type="button" class="wpd-wa" onclick="openCompartirPropModal('${escJs(p.id)}')">Compartir por WhatsApp</button>`:''}
         <div class="wp-acciones" style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button onclick="openPropModal('${escJs(p.id)}')" style="flex:1;padding:6px;font-size:12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;">Editar</button>
+          <button class="wpd-editar" onclick="openPropModal('${escJs(p.id)}')" style="flex:1;padding:6px;font-size:12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;">Editar</button>
           ${p.estatus!=='vendida'?`<button onclick="toggleReservadaProp('${escJs(p.id)}')" title="${p.estatus==='reservada'?'Regresa la casa a Disponible':'Marca la casa como Reservada en el CRM y en mangu.mx'}" style="flex:1;padding:6px;font-size:12px;border:1px solid ${p.estatus==='reservada'?'#B45309':'var(--border)'};background:var(--surface);color:${p.estatus==='reservada'?'#B45309':'inherit'};border-radius:6px;cursor:pointer;">${p.estatus==='reservada'?'Quitar reserva':'Reservar'}</button>`:''}
           ${p.estatus!=='vendida'?`<button onclick="marcarVendidaProp('${escJs(p.id)}')" style="flex:1;padding:6px;font-size:12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;">Vendida ✓</button>`:''}
           <button onclick="toggleActivaProp('${escJs(p.id)}')" title="${p.activa?'Quita la casa de mangu.mx (no se borra nada; puedes volver a publicarla)':'Vuelve a mostrar la casa en mangu.mx'}" style="flex:1;padding:6px;font-size:12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;">${p.activa?'Eliminar':'Publicar'}</button>
