@@ -1172,6 +1172,44 @@
     .wpm-b { height: 44px; border-radius: 12px; border: none; background: #2A2A40; color: #F4F4F7; font-size: 13px; font-weight: 600; font-family: inherit; padding: 0 14px; cursor: pointer; width: 100%; }
     .wpm-b.wa { flex: 2; background: #1F3A2C; color: #6FE0A2; }
     .wpm-vend { flex: 1; display: flex; }
+    /* ── 16-dic-2026 · Conversación de WhatsApp en el celular: pantalla completa, oscura y con más espacio para los mensajes ── */
+    body #wachat-overlay { padding: 0 !important; align-items: stretch !important; }
+    body #wachat-box { max-width: none !important; max-height: none !important; height: 100% !important; border-radius: 0 !important; background: #12121f !important; box-shadow: none !important; }
+    body #wachat-header { background: #17172A !important; padding: calc(10px + env(safe-area-inset-top)) 14px 10px !important; border-bottom: 1px solid #23233A; }
+    body #wachat-header .wachat-title { font-size: 16px !important; }
+    body #wachat-body, #conv-board .cchat-body { background: #12121f !important; }
+    body .wachat-msg, #conv-board .cchat-msg { box-shadow: none !important; font-size: 15px !important; }
+    body .wachat-msg.in, #conv-board .cchat-msg.in { background: #23233A !important; color: #F4F4F7 !important; }
+    body .wachat-msg.out, #conv-board .cchat-msg.out { background: #1F3A2C !important; color: #F4F4F7 !important; }
+    body .wachat-msg .wachat-meta, #conv-board .cchat-msg .cchat-meta { color: #8E8EA6 !important; }
+    body .wachat-msg .wachat-sender, #conv-board .cchat-msg .cchat-sender { color: #9FE3BD !important; }
+    body .wachat-msg.failed, #conv-board .cchat-msg.failed { background: #3A1C24 !important; }
+    body #wachat-empty { color: #8E8EA6 !important; }
+    /* Aviso de 24 h: corto */
+    body #wachat-warn, #conv-board .cchat-warn { padding: 8px 14px !important; font-size: 12.5px !important; line-height: 1.4; background: #2A2416 !important; color: #F2D08A !important; border-bottom: 1px solid #3A3220 !important; }
+    body #wachat-warn .react-hint, #conv-board .cchat-warn .react-hint { display: none; }
+    body #wachat-warn .react-btn, #conv-board .cchat-warn .react-btn { display: block; width: 100%; margin: 6px 0 2px; padding: 10px; font-size: 13px; border-radius: 10px; background: #25A55F !important; color: #FFFFFF !important; border: none !important; font-weight: 700; }
+    /* Avisos de siguiente paso: una sola fila deslizable */
+    .paso-bar { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; background: #17172A !important; border-bottom: 1px solid #23233A !important; padding: 6px 12px !important; }
+    .paso-bar::-webkit-scrollbar { display: none; }
+    .paso-item { flex-shrink: 0; white-space: nowrap; background: #1C1C2E !important; border-color: #2E2E45 !important; color: #C9C9D6 !important; font-size: 12px; }
+    .paso-item.alerta { background: #2E1A1F !important; border-color: #5A2630 !important; color: #FF8A85 !important; }
+    .paso-item button { background: #FFFFFF !important; color: #12121f !important; border-color: #FFFFFF !important; font-weight: 600; }
+    /* Respuestas rápidas, selector y caja de escribir */
+    .qr-bar { background: #17172A !important; border-top-color: #23233A !important; scrollbar-width: none; }
+    .qr-bar::-webkit-scrollbar { display: none; }
+    .qr-bar select { background: #1C1C2E !important; color: #F4F4F7 !important; border-color: #2E2E45 !important; }
+    .qr-bar button { background: #1C1C2E !important; color: #F4F4F7 !important; border-color: #2E2E45 !important; }
+    .wa-modo { background: #1C1C2E !important; margin: 6px 12px 0 !important; }
+    .wa-modo button { color: #A4A4B8 !important; }
+    .wa-modo button.on { background: #2F2F48 !important; color: #FFFFFF !important; box-shadow: none !important; }
+    .wa-modo button.on:last-child { background: #3A2F17 !important; color: #F2B84B !important; }
+    body #wachat-footer, #conv-board .cchat-footer { background: #17172A !important; border-top-color: #23233A !important; padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important; }
+    body #wachat-input, #conv-board #cchat-input { background: #1C1C2E !important; color: #F4F4F7 !important; border-color: #2E2E45 !important; font-size: 16px !important; }
+    body #wachat-input.wa-input-nota, #conv-board #cchat-input.wa-input-nota { background: #241F14 !important; border-color: #5A4A22 !important; }
+    body #wachat-send, #conv-board #cchat-send { background: #25A55F !important; }
+    .wa-nota-int { background: #241F14 !important; border-color: #5A4A22 !important; color: #F4E3BD !important; }
+    .wa-nota-k { color: #F2B84B !important; } .wa-nota-t b { color: #F2B84B !important; } .wa-nota-f { color: #B59A62 !important; }
     /* Ficha completa del prospecto */
     #ficha-movil { display: block; position: fixed; inset: 0; z-index: 950; background: #12121f; color: #F4F4F7; font-family: 'Inter', sans-serif; overflow-y: auto; -webkit-overflow-scrolling: touch; transform: translateX(100%); transition: transform .22s ease; padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom)); }
     #ficha-movil.open { transform: none; }
