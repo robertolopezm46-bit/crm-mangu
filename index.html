@@ -406,6 +406,11 @@
   .kbtn{flex:1 1 auto;min-width:0;border:none;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;white-space:nowrap;}
   .kbtn svg{width:14px;height:14px;flex-shrink:0;}
   .kbtn-wa{background:#25D366;color:#fff;}
+  .kbtn-mover{display:none;}
+  .mf-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .mf-chip{padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--white);color:var(--text);font-size:12.5px;font-family:'Inter',sans-serif;cursor:pointer;}
+  .mf-chip.on{border-color:var(--gold);background:#FBF3DF;font-weight:600;}
+  #mover-sheet{display:none;}
   .kbtn-notes{background:var(--surface);color:var(--text);border:1px solid var(--border);}
   .kbtn-phase-wrap{position:relative;flex:1 1 auto;min-width:0;}
   .kbtn-phase-wrap .phase-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-muted);pointer-events:none;}
@@ -1057,6 +1062,64 @@
     .hoy-row:hover { background: #23233A; }
     .hoy-mas { color: #C9C9D6; }
     .dash-tab-btn { background: #1C1C2E; border-color: #2E2E45; color: #C9C9D6; }
+
+    /* ── 16-dic-2026 · Pipeline móvil (etapa 2) ── */
+    /* 4 fases iguales, todas visibles; Perdidos solo en computadora */
+    #kanban-mobile-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 0 0 12px; padding: 4px 0 0; }
+    .kmob-tab.kmob-perdidos { display: none; }
+    .kmob-tab { background: #1C1C2E; border: none; border-radius: 12px; padding: 10px 4px; text-align: center; min-width: 0; }
+    .kmob-tab .kt-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kmob-tab .kt-count { display: block; width: fit-content; margin: 4px auto 0; font-size: 12px; padding: 1px 9px; }
+    .kmob-tab .kt-val { font-size: 11px; }
+    .kmob-tab.active { background: #2D2647; box-shadow: inset 0 0 0 2px var(--ph); }
+    /* Tarjeta oscura y limpia */
+    #section-kanban .kanban-card { background: #1C1C2E !important; border: none !important; border-radius: 16px; padding: 16px; box-shadow: none; color: #F4F4F7; }
+    #section-kanban .kanban-card h4 { color: #F4F4F7; font-size: 17px; font-weight: 600; text-decoration: none; border: none; }
+    #section-kanban .kanban-card p { color: #A4A4B8; font-size: 13px; }
+    #section-kanban .kcard-divider { display: none; }
+    #section-kanban .kcard-dias { font-size: 11.5px; padding: 4px 10px; margin: 2px 0 10px; }
+    #section-kanban .kcard-accion { background: #23233A; border-color: #2E2E45; border-radius: 12px; padding: 10px 12px; }
+    #section-kanban .kcard-accion .ka-texto { color: #F4F4F7; }
+    #section-kanban .kcard-accion.sin { background: #241F14; border: 1px dashed #5A4A22; color: #F2B84B; min-height: 44px; align-items: center; }
+    #section-kanban .kcard-accion.hoy { background: #2A2416; border-color: #5A4A22; } #section-kanban .kcard-accion.hoy .ka-fecha { color: #F2B84B; }
+    #section-kanban .kcard-accion.vencida { background: #2E1A1F; border-color: #5A2630; } #section-kanban .kcard-accion.vencida .ka-fecha { color: #FF8A85; }
+    /* 3 botones iguales: Notas · WhatsApp · Mover */
+    #section-kanban .kanban-card .card-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    #section-kanban .card-actions .kbtn { height: 44px; border-radius: 12px; font-size: 13px; }
+    #section-kanban .card-actions .kbtn-notes { background: #2A2A40; color: #F4F4F7; border: none; }
+    #section-kanban .card-actions .kbtn-wa { background: #1F3A2C; color: #6FE0A2; }
+    #section-kanban .card-actions .kbtn-phase-wrap { display: none; }
+    #section-kanban .card-actions .kbtn-mover { display: flex; background: #2A2A40; color: #F4F4F7; }
+    /* Hoja "Mover" */
+    #mover-sheet { display: flex; position: fixed; inset: 0; z-index: 9998; background: rgba(5,5,12,0.6); align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    #mover-sheet.open { opacity: 1; pointer-events: auto; }
+    #mover-sheet .mv-panel { width: 100%; background: #1A1A2B; border-radius: 22px 22px 0 0; padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); transform: translateY(30px); transition: transform .2s ease; font-family: 'Inter', sans-serif; color: #F4F4F7; }
+    #mover-sheet.open .mv-panel { transform: none; }
+    .mv-handle { width: 40px; height: 5px; border-radius: 3px; background: #3A3A55; margin: 0 auto 14px; }
+    #mover-sheet h3 { margin: 0; font-size: 19px; font-weight: 700; color: #fff; }
+    #mover-sheet .mv-sub { margin: 4px 0 14px; font-size: 13.5px; color: #A4A4B8; }
+    .mv-op { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 0 16px; margin-bottom: 8px; border-radius: 14px; border: 1px solid #2E2E45; background: #20203A; color: #F4F4F7; font-size: 15px; font-family: inherit; text-align: left; cursor: pointer; box-sizing: border-box; }
+    .mv-op .mv-t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .mv-op small { font-size: 12px; color: #8E8EA6; font-weight: 400; }
+    .mv-op.actual { background: #16162A; border-color: transparent; color: #8E8EA6; cursor: default; }
+    .mv-op.sig { border: 2px solid #F2B84B; background: #2A2416; font-weight: 600; min-height: 62px; }
+    .mv-op.sig small { color: #D9C08A; }
+    .mv-op.perdido { background: transparent; border-color: transparent; color: #FF8A85; min-height: 46px; }
+    .mv-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .mv-cancel { width: 100%; height: 50px; margin-top: 6px; border: none; border-radius: 14px; background: #2A2A40; color: #F4F4F7; font-size: 15px; font-weight: 600; font-family: inherit; }
+    /* Cambio de fase como hoja oscura desde abajo */
+    #modal-fase { align-items: flex-end !important; padding: 0 !important; }
+    #modal-fase > div { max-width: none !important; border-radius: 22px 22px 0 0 !important; background: #1A1A2B !important; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)) !important; }
+    #modal-fase h3 { color: #fff !important; font-size: 19px !important; }
+    #modal-fase #modal-fase-desc, #modal-fase label { color: #A4A4B8 !important; }
+    #modal-fase #modal-fase-desc strong { color: #fff; }
+    #modal-fase textarea, #modal-fase select { background: #12121f !important; color: #F4F4F7 !important; border-color: #2E2E45 !important; font-size: 16px !important; }
+    #modal-fase .mf-chip { background: #20203A; border-color: #2E2E45; color: #F4F4F7; font-size: 14px; padding: 9px 14px; }
+    #modal-fase .mf-chip.on { background: #2A2416; border: 2px solid #F2B84B; }
+    #modal-fase .btn-primary { flex: 2; height: 50px; border-radius: 14px; background: #FFFFFF !important; color: #12121f !important; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    #modal-fase #modal-fase-desc span[style*="navy"] { color: #FFFFFF !important; }
+    #section-kanban .kanban-col { border-top: none !important; }
+    #modal-fase button[onclick="cancelFaseChange()"] { flex: 1; height: 50px; border-radius: 14px !important; background: #2A2A40 !important; color: #F4F4F7 !important; border: none !important; }
     /* Resumen en una sola tarjeta */
     .hoy-head { flex-direction: column; align-items: stretch; }
     .hoy-kpis { display: flex; flex-wrap: nowrap; gap: 0;
@@ -2017,6 +2080,9 @@
       </div>
 
       <!-- Modal cambio de fase -->
+      <div id="mover-sheet" onclick="if(event.target===this)closeMoverSheet()">
+        <div class="mv-panel"><div class="mv-handle"></div><div id="mover-sheet-body"></div></div>
+      </div>
       <div id="modal-fase" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;padding:20px;">
         <div style="background:var(--white);border-radius:var(--radius-lg);padding:32px;width:100%;max-width:420px;box-shadow:var(--shadow-md);">
           <h3 style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:6px;">Cambio de fase</h3>
@@ -2029,10 +2095,11 @@
           </div>
           <div id="modal-fase-checklist" style="display:none;margin-bottom:16px;"></div>
           <label style="display:block;font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;">
-            Comentario <span style="color:var(--danger);">*</span>
+            Motivo del cambio <span style="color:var(--danger);">*</span>
           </label>
+          <div id="modal-fase-chips" class="mf-chips"></div>
           <textarea id="modal-fase-comment" rows="3"
-            placeholder="Describe el motivo del cambio de fase..."
+            placeholder="Elige una opción o escríbelo con tus palabras..."
             style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'Inter',sans-serif;resize:vertical;outline:none;box-sizing:border-box;margin-bottom:16px;"></textarea>
           <div style="display:flex;gap:10px;justify-content:flex-end;">
             <button onclick="cancelFaseChange()" style="padding:9px 18px;border:1px solid var(--border);border-radius:var(--radius);background:transparent;cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;color:var(--text-muted);">Cancelar</button>
@@ -9646,7 +9713,7 @@ function renderKanban(){
         <span class="kt-name">${f} <span class="kt-count">${arr.length}</span></span>
         <span class="kt-val">${fmtM(val)}</span>
       </button>`;
-    }).join('') + (isCompliance() ? '' : `<button class="kmob-tab${_kanbanView==='perdidos'?' active':''}" style="--ph:${PHASE_COLORS['Perdido']};" onclick="setKanbanView('perdidos')">
+    }).join('') + (isCompliance() ? '' : `<button class="kmob-tab kmob-perdidos${_kanbanView==='perdidos'?' active':''}" style="--ph:${PHASE_COLORS['Perdido']};" onclick="setKanbanView('perdidos')">
         <span class="kt-name">📁 Perdidos <span class="kt-count">${perdidosN}</span></span>
         <span class="kt-val">Archivo</span>
       </button>`);
@@ -9705,7 +9772,8 @@ const wa=waUnreadInfo(p);
               ${(isCompliance()?['Cierre']:ALL_PHASES.filter(f=>f!==phase)).map(f=>`<option value="${f}">${f}</option>`).join('')}
             </select>
             <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>`:''}
+          </div>
+          <button type="button" class="kbtn kbtn-mover" onclick="openMoverSheet('${p.id}')">Mover ›</button>`:''}
         </div>
       </div>`;});
     const cards = cardsArr.join('');
@@ -10188,11 +10256,65 @@ function openFaseModal(p, oldPhase, newPhase) {
 
   document.getElementById('modal-fase-comment').value = '';
   document.getElementById('modal-fase-comment').style.borderColor = 'var(--border)';
+  // 16-dic-2026: opciones rápidas (opcionales). Basta con elegir una o escribir texto libre.
+  const chipsEl = document.getElementById('modal-fase-chips');
+  if (chipsEl) {
+    const sug = newPhase === 'Perdido' ? [] : (MOTIVOS_AVANCE[newPhase] || []);
+    chipsEl.innerHTML = sug.map(m => `<button type="button" class="mf-chip" onclick="elegirMotivoFase(this)">${esc(m)}</button>`).join('');
+    chipsEl.style.display = sug.length ? '' : 'none';
+  }
   const mf = document.getElementById('modal-fase');
   mf.style.display = 'flex';
   mf.style.alignItems = 'center';
   mf.style.justifyContent = 'center';
   setTimeout(() => document.getElementById('modal-fase-comment').focus(), 100);
+}
+
+// 16-dic-2026: motivos rápidos al cambiar de fase (el texto libre también vale)
+const MOTIVOS_AVANCE = {
+  'Registro': ['Hay que volver a contactarlo', 'Pidió más información'],
+  'Visita':   ['Quiere conocer la casa', 'Agendó visita'],
+  'Proceso':  ['Ya visitó la casa', 'Entregó papeles', 'Crédito en trámite', 'Quiere apartar'],
+  'Cierre':   ['Crédito autorizado', 'Avalúo listo', 'Ya tiene fecha de firma']
+};
+function elegirMotivoFase(btn) {
+  const ta = document.getElementById('modal-fase-comment');
+  document.querySelectorAll('#modal-fase-chips .mf-chip').forEach(b => b.classList.toggle('on', b === btn));
+  ta.value = btn.textContent;
+  ta.style.borderColor = 'var(--border)';
+  ta.focus();
+}
+
+// 16-dic-2026: hoja "Mover" (móvil). Paso 1: elegir fase. Paso 2: motivo (modal de cambio de fase).
+const FASES_MOVER = ['Registro','Visita','Proceso','Cierre'];
+function openMoverSheet(id) {
+  const p = (DB.prospects || []).find(x => String(x.id) === String(id));
+  if (!p) return;
+  const permitidas = isCompliance() ? ['Cierre'] : ALL_PHASES.filter(f => f !== p.phase);
+  const sig = FASES_MOVER[FASES_MOVER.indexOf(p.phase) + 1];
+  const dot = f => `<span class="mv-dot" style="background:${PHASE_COLORS[f] || '#8E8EA6'};"></span>`;
+  const filas = FASES_MOVER.map(f => {
+    if (f === p.phase) return `<div class="mv-op actual">${dot(f)}<span class="mv-t">${esc(f)}<small>Fase actual</small></span></div>`;
+    if (!permitidas.includes(f)) return '';
+    const esSig = f === sig;
+    return `<button type="button" class="mv-op${esSig ? ' sig' : ''}" onclick="elegirFaseMover('${p.id}','${f}')">${dot(f)}<span class="mv-t">${esc(f)}${esSig ? '<small>Siguiente paso</small>' : ''}</span></button>`;
+  }).join('');
+  const perdido = permitidas.includes('Perdido')
+    ? `<button type="button" class="mv-op perdido" onclick="elegirFaseMover('${p.id}','Perdido')"><span class="mv-t">Marcar como perdido<small>Pide motivo</small></span></button>` : '';
+  const dias = daysInPhase(p);
+  document.getElementById('mover-sheet-body').innerHTML =
+    `<h3>Mover a ${esc(p.name)}</h3><p class="mv-sub">Hoy en ${esc(p.phase)} · ${dias} día${dias === 1 ? '' : 's'}${p.prop ? ' · ' + esc(p.prop) : ''}</p>${filas}${perdido}
+     <button type="button" class="mv-cancel" onclick="closeMoverSheet()">Cancelar</button>`;
+  document.getElementById('mover-sheet').classList.add('open');
+}
+function closeMoverSheet() {
+  const el = document.getElementById('mover-sheet');
+  if (el) el.classList.remove('open');
+}
+function elegirFaseMover(id, fase) {
+  closeMoverSheet();
+  const p = (DB.prospects || []).find(x => String(x.id) === String(id));
+  if (p) openFaseModal(p, p.phase, fase);
 }
 
 function cancelFaseChange() {
