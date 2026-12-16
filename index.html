@@ -820,6 +820,22 @@
   #conv-board .mwa2-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
   #conv-board .mwa2-tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; }
   #conv-board .mwa2-vacio { padding: 24px 0; text-align: center; color: #8E8EA6; font-size: 14px; }
+  }
+  /* Mi día — Atender hoy, meta y expedientes (16-dic-2026) */
+  body .md-sec.md-sec-urg > h2, body.tema-oscuro .md-sec.md-sec-urg > h2 { color:#FF8A85 !important; text-transform:uppercase; font-size:12px !important; letter-spacing:1px; font-weight:600 !important; }
+  .md-ats { display:flex; flex-direction:column; gap:8px; }
+  .md-at { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:14px 16px; border-radius:16px; background:#1C1C2E; }
+  .md-at-main { flex:1; min-width:180px; display:flex; flex-direction:column; gap:2px; }
+  .md-at-tag { font-size:11px; font-weight:600; padding:4px 8px; border-radius:8px; background:#3A2F17; color:#F2D08A; white-space:nowrap; }
+  .md-at-tag.rojo { background:#3A1C24; color:#FF6B66; }
+  .md-at-btns { display:flex; gap:8px; }
+  .md-at-btns button { height:36px; padding:0 14px; border-radius:10px; border:0; background:#2A2A40; color:#F4F4F7; font:600 13px 'Inter',sans-serif; cursor:pointer; }
+  .md-at-btns .md-at-wa { background:#1F3A2C; color:#6FE0A2; }
+  .md-nota { margin:10px 4px 0; font-size:13px; color:#8E8EA6; }
+  .md-tile.md-meta .md-tile-n { color:#F2B84B !important; } .md-tile.md-meta.ok .md-tile-n { color:#6FE0A2 !important; }
+  .md-exp { padding:12px 16px; border-bottom:1px solid #26263B; } .md-exp:last-child { border-bottom:none; }
+  @media (max-width:768px){ .md-solo-esc { display:none !important; } .md-at { padding:12px; gap:10px; } .md-at-btns { width:100%; } .md-at-btns button { flex:1; padding:0 8px; } }
+  @media (min-width: 769px){
   /* Conversación limpia en escritorio, igual que el celular (16-dic-2026): solo el hilo */
   #conv-panel .cchat-ad-box, #conv-panel .cchat-site-prop-box, #conv-panel .cchat-gads-box, #conv-panel .paso-bar, #conv-panel .qr-bar, #conv-panel #wa-lock-d { display:none !important; }
   #conv-panel #cchat-warn { font-size:0 !important; padding:6px 12px !important; background:transparent !important; border:none !important; }
@@ -6864,6 +6880,7 @@ function mdEspera(c){
   const m = (Date.now() - new Date(c.lastAt).getTime()) / 60000;
   return m < 3*24*60 ? Math.max(1, Math.round(m)) : 0;
 }
+function mdAccionHecha(id){ _accionProspectId = id; marcarAccionHecha(); }
 function mdIr(id){ const el = document.getElementById('md-'+id); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
 function mdAbrirChat(key){ const c = window.__mdChats[key]; if (!c) return; openWaChatModal(c.phone, c.kind==='unreg' ? c.name : null, c.kind==='prospect' ? c.id : null); }
 function mdChatProspecto(id){
@@ -6940,8 +6957,23 @@ async function renderMiDia(){
     rol = 'Así va todo el equipo hoy';
     const mes = hoy.slice(0,7);
     const vendidasMes = (DB.prospects||[]).filter(p=>p.vendido && String(p.vendido_at||'').slice(0,7)===mes).length;
-    tiles = tile(misEsperando.length, 'Chats atorados', 'esperando', misEsperando.length>0) + tile(citasHoy.length, 'Visitas hoy', 'agenda') + tile(prospectos.filter(p=>p.phase!=='Perdido').length, 'Clientes activos', 'fases') + tile(vendidasMes, 'Casas vendidas este mes', 'fases');
-    main = sigue + sec('esperando', 'Chats atorados', lista(misEsperando, chatRow, 'Ningún chat atorado. Todo el equipo va al día.')) + secVolvieron
+    // 16-dic-2026 (propuesta escritorio aprobada): un solo resumen con la meta y "Atender hoy" con acciones
+    const atender = prospectos.filter(p=>p.phase!=='Perdido' && p.proxima_accion && p.proxima_accion_fecha && String(p.proxima_accion_fecha).slice(0,10) <= hoy).sort((a,b)=>String(a.proxima_accion_fecha).localeCompare(String(b.proxima_accion_fecha)));
+    const vencidas = atender.filter(p=>String(p.proxima_accion_fecha).slice(0,10) < hoy).length;
+    const meta = typeof META_VENTAS_MES !== 'undefined' ? META_VENTAS_MES : 2;
+    tiles = `<button type="button" class="md-tile md-solo-esc ${vencidas?'alerta':''}" onclick="mdIr('atender')"><span class="md-tile-n">${vencidas}</span><span class="md-tile-t">Vencidas</span></button>`
+      + tile(misEsperando.length, 'Esperando respuesta', 'atender', misEsperando.length>0) + tile(citasHoy.length, 'Citas hoy', 'agenda') + tile(prospectos.filter(p=>p.phase!=='Perdido').length, 'Clientes activos', 'fases')
+      + `<button type="button" class="md-tile md-meta ${vendidasMes>=meta?'ok':''}" onclick="showSection('vendidos')"><span class="md-tile-n">${vendidasMes} / ${meta}</span><span class="md-tile-t">Ventas del mes (meta ${meta})</span></button>`;
+    const atenderRow = p => {
+      const f = String(p.proxima_accion_fecha).slice(0,10), venc = f < hoy;
+      return `<div class="md-at"><div class="md-at-main"><span class="md-row-t">${esc(nombreBonito(p.name))}</span><span class="md-row-x">${esc(p.proxima_accion)} · ${esc(waResponsableNombre(p.phase))} · ${esc(p.phase)}</span></div>
+        <span class="md-at-tag ${venc?'rojo':''}">${venc ? 'Vencida ' + esc(mdFechaCorta(f)) : 'Hoy'}</span>
+        <span class="md-at-btns"><button type="button" class="md-at-wa" onclick="mdChatProspecto('${escJs(p.id)}')">WhatsApp</button><button type="button" onclick="openProximaAccion('${escJs(p.id)}')">Reprogramar</button><button type="button" onclick="mdAccionHecha('${escJs(p.id)}')">Hecho ✓</button></span></div>`;
+    };
+    const nota = [misEsperando.length ? '' : 'Nadie esperando respuesta', citasHoy.length ? '' : 'Sin citas hoy'].filter(Boolean).join(' · ');
+    const atBody = (misEsperando.length ? lista(misEsperando, chatRow, '') : '') + (atender.length ? `<div class="md-ats">${atender.slice(0,10).map(atenderRow).join('')}</div>` : '')
+      + ((!misEsperando.length && !atender.length) ? vacio('Nada pendiente para hoy. Todo el equipo va al día.') : '') + (nota ? `<p class="md-nota">${nota}</p>` : '');
+    main = sigue + `<div class="md-sec md-sec-urg" id="md-atender"><h2>Atender hoy</h2>${atBody}</div>` + secVolvieron
       + sec('fases', 'Clientes por fase', `<div class="md-fases">${['Registro','Visita','Proceso','Cierre'].map(f=>`<button type="button" class="md-tile" onclick="showSection('kanban')"><span class="md-tile-t">${f}</span><span class="md-tile-n">${nFase(f)}</span><span class="md-row-x">${esc(waResponsableNombre(f))}</span></button>`).join('')}</div>`);
     const equipo = ['alfredo','fabiola','nayeli'].map(x=>{
       const e = esperando.filter(c=>waResponsableUsername(c.phase)===x);
@@ -6950,7 +6982,10 @@ async function renderMiDia(){
       const n = (DB.users||[]).find(v=>(v.username||'').toLowerCase()===x);
       return `<div class="md-row"><div class="md-row-main"><span class="md-row-t">${esc(n && n.name ? n.name.split(' ')[0] : x)}</span><span class="md-row-x">${esc(fases)} · ${e.length} esperando</span></div>${a ? `<span class="md-row-r md-rojo">${a} atorado${a>1?'s':''}</span>` : '<span class="md-row-r">Al día</span>'}</div>`;
     }).join('');
-    side = sec('equipo', 'El equipo hoy', `<div class="md-card">${equipo}</div>`) + sec('agenda', 'Visitas de hoy', lista(citasHoy, citaRow, 'No hay visitas hoy.'));
+    const exps = prospectos.filter(p=>p.phase==='Proceso' || p.phase==='Cierre');
+    side = sec('equipo', 'El equipo hoy', `<div class="md-card">${equipo}</div>`)
+      + (exps.length ? sec('expedientes', 'Expedientes', `<div class="md-card md-exps">${exps.map(p=>`<div class="md-exp"><div class="md-row-t">${esc(nombreBonito(p.name))} <span class="md-row-x">· ${esc(p.phase)}</span></div>${expedienteBarHTML(p)}</div>`).join('')}</div>`) : '')
+      + sec('agenda', 'Visitas de hoy', lista(citasHoy, citaRow, 'No hay visitas hoy.'));
   } else if (u === 'alfredo') {
     rol = 'Atiendes Registro: contestas los informes, calificas y agendas la visita';
     const sc = sinCita('Registro');
