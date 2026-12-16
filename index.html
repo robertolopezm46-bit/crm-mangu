@@ -820,6 +820,13 @@
   #conv-board .mwa2-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
   #conv-board .mwa2-tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; }
   #conv-board .mwa2-vacio { padding: 24px 0; text-align: center; color: #8E8EA6; font-size: 14px; }
+  /* Conversación limpia en escritorio, igual que el celular (16-dic-2026): solo el hilo */
+  #conv-panel .cchat-ad-box, #conv-panel .cchat-site-prop-box, #conv-panel .cchat-gads-box, #conv-panel .paso-bar, #conv-panel .qr-bar, #conv-panel #wa-lock-d { display:none !important; }
+  #conv-panel #cchat-warn { font-size:0 !important; padding:6px 12px !important; background:transparent !important; border:none !important; }
+  #conv-panel #cchat-warn:not(:has(button)) { display:none !important; }
+  #conv-panel #cchat-warn button { font-size:14px !important; }
+  #conv-panel #cchat-warn br, #conv-panel #cchat-warn .react-hint { display:none !important; }
+  #conv-panel #wa-acc-d { background:transparent !important; border-top:none !important; padding:4px 12px !important; }
   /* Bandeja WhatsApp escritorio = misma lógica que el celular (16-dic-2026) */
   #conv-board .conv-insights, #conv-scope { display:none !important; }
   #conv-board .conv-list { background:transparent !important; border:none !important; padding:0 2px; }
