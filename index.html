@@ -824,6 +824,21 @@
   #conv-board .mwa2-tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; }
   #conv-board .mwa2-vacio { padding: 24px 0; text-align: center; color: #8E8EA6; font-size: 14px; }
   }
+  /* Plantillas desde la conversación (16-dic-2026) */
+  #conv-board .cchat-footer .cchat-tpl-btn { width:auto !important; min-width:0 !important; border-radius:10px !important; background:#1C1C2E !important; color:#F4F4F7 !important; border:1px solid #2E2E45 !important; }
+  .cchat-tpl-btn { height:36px; padding:0 12px; border-radius:10px; border:1px solid #2E2E45; background:#1C1C2E; color:#F4F4F7; font:600 12.5px 'Inter',sans-serif; cursor:pointer; flex-shrink:0; }
+  .cchat-tpl-btn:hover { background:#23233A; }
+  .cchat-tpl { margin:0 12px 8px; padding:10px; background:#1C1C2E; border:1px solid #2E2E45; border-radius:14px; max-height:300px; overflow-y:auto; font-family:'Inter',sans-serif; }
+  .ctpl-head { display:flex; justify-content:space-between; align-items:center; padding:2px 4px 8px; color:#F4F4F7; font-size:13px; }
+  .ctpl-head button { background:none; border:none; color:#A4A4B8; cursor:pointer; font-size:14px; }
+  .ctpl-item { display:flex; gap:12px; align-items:center; padding:10px; border-radius:10px; background:#23233A; margin-bottom:6px; }
+  .ctpl-item:last-child { margin-bottom:0; }
+  .ctpl-main { flex:1; min-width:0; }
+  .ctpl-t { font-size:13px; font-weight:600; color:#F4F4F7; }
+  .ctpl-txt { font-size:12px; color:#A4A4B8; white-space:pre-line; max-height:52px; overflow:hidden; margin-top:2px; }
+  .ctpl-send { height:34px; padding:0 14px; border:none; border-radius:10px; background:#25A55F; color:#fff; font:600 12.5px 'Inter',sans-serif; cursor:pointer; flex-shrink:0; }
+  .ctpl-send:disabled { opacity:.6; }
+  .ctpl-vacio { font-size:13px; color:#C9C9D6; padding:4px; }
   /* Sitio Web en escritorio, oscuro y limpio (16-dic-2026) */
   body.tema-oscuro #section-sitioweb #wp-grid { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)) !important; gap:18px !important; }
   body.tema-oscuro .wpd-card { background:#1C1C2E !important; border:none !important; border-radius:16px !important; box-shadow:none !important; color:#F4F4F7; }
@@ -5343,9 +5358,11 @@ ${(!conv.adReferral && !conv.siteProperty && conv.googleAdsInterest) ? `<div cla
 <div class="cchat-body" id="cchat-body"><div class="conv-panel-empty">Cargando...</div></div>
 <div class="cchat-preview" id="cchat-preview" style="display:none;"></div>
 <div class="qr-bar" id="qr-bar-d"></div>
+<div class="cchat-tpl" id="cchat-tpl" style="display:none;"></div>
 <div class="wa-modo" id="wa-modo-d"><button type="button" class="on" onclick="setWaModo('d',false)">Mensaje al cliente</button><button type="button" onclick="setWaModo('d',true)">Nota interna</button></div>
 <div class="cchat-footer">
 <label class="cchat-attach-btn" for="cchat-file" title="Adjuntar foto o video">&#128206;</label>
+<button type="button" class="cchat-tpl-btn" id="cchat-tpl-btn" onclick="convTogglePlantillas()" title="Mandar una plantilla aprobada (sirve aunque hayan pasado más de 24 h)">Plantillas</button>
 <input type="file" id="cchat-file" accept="image/*,video/*" style="display:none;" onchange="handleConvChatAttach(this)">
 <textarea id="cchat-input" rows="1" placeholder="Escribe un mensaje..."></textarea>
 <button id="cchat-send" onclick="sendConvChatMessage()">&#10148;</button>
@@ -5430,6 +5447,62 @@ showToast('No se pudo enviar: ' + e.message, 'error');
 btn.disabled = false;
 await loadAndRenderConvChat();
 renderConvBoard();
+}
+
+// ── 16-dic-2026: Plantillas desde la conversación (escritorio) ──
+// Muestra las mismas plantillas de la pestaña Plantillas, ya llenas con los datos del cliente,
+// y las manda por la API sin salir del chat. Sirven aunque la ventana de 24 h esté cerrada.
+function convTogglePlantillas(){
+  const box = document.getElementById('cchat-tpl');
+  if (!box) return;
+  if (box.style.display !== 'none') { box.style.display = 'none'; return; }
+  const p = (DB.prospects||[]).find(x=>String(x.id)===String(__convChatProspectId));
+  if (!p) {
+    box.innerHTML = '<div class="ctpl-vacio">Primero registra al prospecto ("+ Registrar prospecto") para poder mandarle plantillas.</div>';
+  } else if (!waPuedeEscribir(__convChatPhase)) {
+    box.innerHTML = '<div class="ctpl-vacio">Solo quien atiende la fase ' + esc(__convChatPhase||'') + ' (' + esc(waResponsableNombre(__convChatPhase)) + ') puede escribirle a este cliente. Deja una nota interna.</div>';
+  } else {
+    box.innerHTML = '<div class="ctpl-head"><b>Plantillas</b><button type="button" onclick="convTogglePlantillas()" aria-label="Cerrar">✕</button></div>'
+      + WA_TEMPLATES.filter(t=>WA_TEMPLATES_VISIBLES.includes(t.id)).map(t=>
+        `<div class="ctpl-item"><div class="ctpl-main"><div class="ctpl-t">${esc(t.title)}</div><div class="ctpl-txt">${esc(waPlantillaTexto(t,p))}</div></div><button type="button" class="ctpl-send" id="ctpl-send-${t.id}" onclick="convEnviarPlantilla(${t.id})">Enviar</button></div>`).join('');
+  }
+  box.style.display = 'block';
+}
+async function convEnviarPlantilla(tid){
+  const t = WA_TEMPLATES.find(x=>x.id===tid);
+  const p = (DB.prospects||[]).find(x=>String(x.id)===String(__convChatProspectId));
+  if (!t || !p) return;
+  if (!waPuedeEscribir(__convChatPhase)) { showToast('Solo quien atiende esta fase puede escribirle al cliente.','error'); return; }
+  const phoneDigits = (p.phone||'').replace(/\D/g,'');
+  if (phoneDigits.length < 10) { showToast('El prospecto no tiene un teléfono válido','error'); return; }
+  const meta = t.id===1 ? getWelcomeMeta(p) : WA_META_TEMPLATE_MAP[t.id];
+  const texto = waPlantillaTexto(t,p);
+  const respaldo = () => window.open(`https://wa.me/${waDigits(p.phone)}?text=${encodeURIComponent(texto)}`,'_blank');
+  if (!meta) { showToast('Esta plantilla aún no está conectada a la API; se abrirá WhatsApp Web.','info'); return respaldo(); }
+  const btn = document.getElementById('ctpl-send-'+tid);
+  if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+  try {
+    const {data:{session}} = await supabase.auth.getSession();
+    if (!session?.access_token) throw new Error('Sesión no válida');
+    const resp = await fetch(WA_EDGE_FUNCTION_URL, { method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+session.access_token },
+      body: JSON.stringify({ to: phoneDigits, prospect_id: p.id, kind:'template', template_name: meta.name, template_lang:'es_MX', params: buildWAParams(meta.params, p) }) });
+    const json = await resp.json().catch(()=>({}));
+    if (resp.ok && json.ok) {
+      showToast('Plantilla enviada ✅','success');
+      p.last_wa_at = new Date().toISOString();
+      const box = document.getElementById('cchat-tpl'); if (box) box.style.display = 'none';
+      try { await loadAndRenderConvChat(); } catch(e) {}
+    } else {
+      showToast('No se pudo enviar (' + (json.error||json.metaError?.message||'error desconocido') + '). Se abrirá WhatsApp Web.','error');
+      respaldo();
+    }
+  } catch(e) {
+    showToast('Error de conexión con WhatsApp. Se abrirá WhatsApp Web.','error');
+    respaldo();
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Enviar'; }
+  }
 }
 async function loadAndRenderConvChat(){
 if (!__convChatPhone) return;
@@ -11637,15 +11710,12 @@ const WA_BIENVENIDA_PREVIEWS = {
   'Facebook ADS':'Hola {nombre} 👋, gracias por tu interés en el anuncio que viste en Facebook sobre {propiedad}.\n\nSoy parte del equipo de MANGU Desarrollo Inmobiliario y con gusto te comparto todos los detalles, precio y disponibilidad para una visita.\n\n¿Qué día te gustaría conocerla? 🏡',
   'Google Ads':'Hola {nombre} 👋, gracias por tu interés en el anuncio que viste en Google sobre {propiedad}.\n\nSoy parte del equipo de MANGU Desarrollo Inmobiliario y con gusto te comparto todos los detalles, precio y disponibilidad para una visita.\n\n¿Qué día te gustaría conocerla? 🏡',
 };
-function updateWAPreview(){
-  if(!selectedTemplate)return;
-  const selId=document.getElementById('wa-prospect-select').value;
-  const p=selId?DB.prospects.find(pr=>pr.id===selId||pr.id===parseInt(selId)):null;
-  let text=selectedTemplate.id===1
+function waPlantillaTexto(t,p){
+  let text=t.id===1
     ? ((p && p.source==='Referidos') ? WA_BIENVENIDA_PREVIEWS['Referidos'] : 'Hola {nombre_corto} 👋 Soy de MANGU. Vimos que te interesa {propiedad_bonita}. ¿Cómo te podemos ayudar?\n\n[Agendar visita]  [Ver fotos y precio]  [Tengo una duda]')
-    : selectedTemplate.id===2 ? 'Hola {nombre} 👋, quería compartirte esta propiedad que puede interesarte:\n\n🏠 {propiedad}\n\nMira fotos, precio y todos los detalles aquí: {link}'
-    : selectedTemplate.id===7 ? 'Hola 👋 ¿Continúas buscando casa nueva en Pachuca?'
-    : selectedTemplate.text;
+    : t.id===2 ? 'Hola {nombre} 👋, quería compartirte esta propiedad que puede interesarte:\n\n🏠 {propiedad}\n\nMira fotos, precio y todos los detalles aquí: {link}'
+    : t.id===7 ? 'Hola 👋 ¿Continúas buscando casa nueva en Pachuca?'
+    : t.text;
   if(p){
     text=text.replace(/{nombre_corto}/g,buildWAParams(['nombre_corto'],p)[0])
       .replace(/{propiedad_bonita}/g,buildWAParams(['propiedad_bonita'],p)[0])
@@ -11655,6 +11725,13 @@ function updateWAPreview(){
       .replace(/{precio}/g,'$'+(p.value||0).toLocaleString('es-MX'))
       .replace(/{referido_por}/g,getReferredBy(p)||'un contacto de confianza');
   }
+  return text;
+}
+function updateWAPreview(){
+  if(!selectedTemplate)return;
+  const selId=document.getElementById('wa-prospect-select').value;
+  const p=selId?DB.prospects.find(pr=>pr.id===selId||pr.id===parseInt(selId)):null;
+  let text=waPlantillaTexto(selectedTemplate,p);
   document.getElementById('wa-preview-bubble').textContent=text;
   const phone=selId?DB.prospects.find(p=>p.id===selId||p.id===parseInt(selId))?.phone?.replace(/\s|\+/g,''):'522206471727';
   document.getElementById('wa-send-btn').href=`https://wa.me/${waDigits(phone)}?text=${encodeURIComponent(text)}`;
