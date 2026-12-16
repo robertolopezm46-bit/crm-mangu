@@ -413,6 +413,7 @@
   #mover-sheet{display:none;}
   #ficha-movil{display:none;}
   #res-visita{display:none;}
+  .p-src-chips{display:none;}
   .kbtn-notes{background:var(--surface);color:var(--text);border:1px solid var(--border);}
   .kbtn-phase-wrap{position:relative;flex:1 1 auto;min-width:0;}
   .kbtn-phase-wrap .phase-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-muted);pointer-events:none;}
@@ -1136,6 +1137,31 @@
     #rv-txt { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid #2E2E45; background: #12121f; color: #F4F4F7; font-size: 16px; padding: 12px; font-family: inherit; resize: none; outline: none; }
     .rv-aviso { margin: 14px 0; padding: 12px 14px; border-radius: 12px; background: #1A2A22; color: #CFF2DD; font-size: 13px; }
     .rv-save { width: 100%; height: 52px; border: none; border-radius: 14px; background: #FFFFFF; color: #12121f; font-size: 16px; font-weight: 700; font-family: inherit; }
+    /* Registro corto */
+    .modal-simple #p-email-group { display: none; }
+    .p-src-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .p-src-chips button { height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--white); color: var(--text); font-size: 14px; font-family: 'Inter', sans-serif; cursor: pointer; }
+    .p-src-chips button.on { border: 2px solid var(--gold); background: #FBF3DF; font-weight: 600; }
+    .p-src-req { color: var(--danger); }
+    /* Sitio Web: solo consulta */
+    #section-sitioweb .wp-toolbar { display: none !important; }
+    #wp-stats > div[style*="surface2"] { background: #1C1C2E !important; color: #C9C9D6; }
+    #wp-stats > div [style*="navy"] { color: #F4F4F7 !important; }
+    .wpm-foto { text-decoration: none; }
+    #wp-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
+    .wpm-card { background: #1C1C2E; border-radius: 16px; overflow: hidden; color: #F4F4F7; font-family: 'Inter', sans-serif; }
+    .wpm-card.oculta { opacity: .6; }
+    .wpm-foto { display: block; position: relative; aspect-ratio: 16 / 9; background: #26263B; }
+    .wpm-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wpm-sinfoto { height: 100%; display: flex; align-items: center; justify-content: center; color: #8E8EA6; font-size: 13px; }
+    .wpm-oculta { position: absolute; top: 10px; right: 10px; background: #12121f; color: #fff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+    .wpm-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .wpm-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .wpm-t { font-size: 17px; font-weight: 600; } .wpm-s { font-size: 13px; color: #A4A4B8; margin-top: 2px; }
+    .wpm-btns { display: flex; gap: 8px; } .wpm-btns:empty { display: none; }
+    .wpm-b { height: 44px; border-radius: 12px; border: none; background: #2A2A40; color: #F4F4F7; font-size: 13px; font-weight: 600; font-family: inherit; padding: 0 14px; cursor: pointer; width: 100%; }
+    .wpm-b.wa { flex: 2; background: #1F3A2C; color: #6FE0A2; }
+    .wpm-vend { flex: 1; display: flex; }
     /* Ficha completa del prospecto */
     #ficha-movil { display: block; position: fixed; inset: 0; z-index: 950; background: #12121f; color: #F4F4F7; font-family: 'Inter', sans-serif; overflow-y: auto; -webkit-overflow-scrolling: touch; transform: translateX(100%); transition: transform .22s ease; padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom)); }
     #ficha-movil.open { transform: none; }
@@ -2766,7 +2792,7 @@
 
       <!-- SECCIÓN SITIO WEB -->
       <div id="section-sitioweb" class="section">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+        <div class="wp-toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <div id="wp-filter-estatus-wrap" style="position:relative;">
               <button type="button" id="wp-filter-estatus-btn" onclick="toggleWpEstatusDropdown(event)" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--white);cursor:pointer;display:flex;align-items:center;gap:6px;">
@@ -3109,7 +3135,7 @@
         </div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Correo electrónico</label><input type="email" id="p-email" placeholder="correo@ejemplo.com"></div>
+        <div class="form-group" id="p-email-group"><label>Correo electrónico</label><input type="email" id="p-email" placeholder="correo@ejemplo.com"></div>
         <div class="form-group"><label>Propiedad de interés</label>
           <select id="p-prop" onchange="autofillPropValue(this.value)">
             <option value="">Seleccionar propiedad...</option>
@@ -3132,7 +3158,13 @@
       <div class="form-group" id="p-seller-group"><label>Vendedor asignado</label><select id="p-seller"></select></div>
       <div class="form-row">
         <div class="form-group" id="p-date-group"><label>Fecha de registro</label><input type="date" id="p-date"></div>
-        <div class="form-group"><label>Origen del Lead</label>
+        <div class="form-group"><label>Origen del Lead <span class="p-src-req">*</span></label>
+          <div class="p-src-chips">
+            <button type="button" data-src="Página Web" onclick="elegirOrigenProspecto(this)">Sitio web</button>
+            <button type="button" data-src="Facebook ADS" onclick="elegirOrigenProspecto(this)">Meta</button>
+            <button type="button" data-src="Inmuebles24" onclick="elegirOrigenProspecto(this)">Inmuebles24</button>
+            <button type="button" data-src="Referidos" onclick="elegirOrigenProspecto(this)">Referido</button>
+          </div>
           <select id="p-source" onchange="toggleReferredByField(this.value)">
             <option value="">Seleccionar origen...</option>
             <option value="Inmuebles24">Inmuebles24</option>
@@ -5393,7 +5425,7 @@ let _compartirPropId = null;
 
 function openCompartirPropModal(propId){
   _compartirPropId = propId;
-  const p = webPropsDB.find(x=>x.id===propId);
+  const p = webPropsDB.find(x=>String(x.id)===String(propId));
   if(!p){ showToast('Propiedad no encontrada','error'); return; }
   const foto = (p.fotos && p.fotos.length) ? p.fotos[0] : '';
   const fotoEl = document.getElementById('cp-prop-foto');
@@ -11185,7 +11217,13 @@ function registrarDesdeConversacion(key){
 // Muestra/oculta el campo "Referido por" según el Origen del Lead elegido.
 // Se guarda dentro de Notas con el prefijo "Referido por: " (sin agregar
 // columna nueva a crm_prospects) y se recupera con getReferredBy(p).
+// 16-dic-2026: atajos de origen en el celular (el select conserva las 8 opciones)
+function elegirOrigenProspecto(btn){
+  const sel=document.getElementById('p-source'); if(!sel) return;
+  sel.value=btn.dataset.src; toggleReferredByField(sel.value);
+}
 function toggleReferredByField(sourceVal){
+  document.querySelectorAll('.p-src-chips button').forEach(b=>b.classList.toggle('on', b.dataset.src===sourceVal));
   const g=document.getElementById('p-referred-group');
   if(!g) return;
   g.style.display = (sourceVal==='Referidos') ? '' : 'none';
@@ -11280,6 +11318,10 @@ async function saveProspect(){
     created_at:document.getElementById('p-date').value||new Date().toISOString().split('T')[0],
     seller_id: DB.currentUser?.id || null
   };
+  // 16-dic-2026: en el celular "cómo llegó" es obligatorio al registrar
+  if(!editId && window.innerWidth<=768 && data.name && rawPhone && rawPhone.length>=10 && !document.getElementById('p-source').value){
+    showToast('Elige cómo llegó el prospecto','error'); return;
+  }
   if(!data.name||!rawPhone||rawPhone.length<10){
     if(!data.name) showToast('El nombre es obligatorio','error');
     else showToast('Ingresa un teléfono de 10 dígitos','error');
@@ -11765,6 +11807,8 @@ function renderWebProps(){
     : e==='vendida' ? '<span style="background:#e2e8f0;color:#475569;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Vendida</span>'
     : '<span style="background:#e2e8f0;color:#475569;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">'+esc(e)+'</span>';
 
+  // 16-dic-2026: en el celular, Sitio Web es solo de consulta (editar y subir fotos: computadora)
+  if (window.innerWidth <= 768) { grid.innerHTML = props.map(p => wpCardMovil(p, badge)).join(''); return; }
   grid.innerHTML = props.map(p => {
     const portada = (p.fotos && p.fotos.length) ? `<img src="${esc(p.fotos[0])}" style="width:100%;height:160px;object-fit:cover;" alt="">` : '<div style="width:100%;height:160px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:12px;">Sin fotos</div>';
     return `<div class="card" style="padding:0;overflow:hidden;${p.activa?'':'opacity:0.55;'}${(_wpSelectMode&&_wpSelectedIds.has(String(p.id)))?'box-shadow:0 0 0 2px var(--danger);':''}">
@@ -11816,6 +11860,22 @@ async function cargarDriveProps(){
   if (error) { console.warn('Drive props:', error.message); return; }
   drivePropsDB = {};
   (data || []).forEach(r => { drivePropsDB[r.propiedad_id] = r; });
+}
+function wpCardMovil(p, badge){
+  const foto = (p.fotos && p.fotos.length) ? `<img src="${esc(p.fotos[0])}" alt="" loading="lazy">` : '<div class="wpm-sinfoto">Sin fotos</div>';
+  const link = (p.activa && p.slug) ? `https://mangu.mx/${encodeURIComponent(p.slug)}` : '';
+  const lugar = p.ubicacion || p.direccion || '';
+  return `<div class="wpm-card${p.activa ? '' : ' oculta'}">
+    <a class="wpm-foto"${link ? ` href="${link}" target="_blank" rel="noopener"` : ''}>${foto}${p.activa ? '' : '<span class="wpm-oculta">OCULTA</span>'}</a>
+    <div class="wpm-body">
+      <div class="wpm-top"><div style="min-width:0;"><div class="wpm-t">${esc(p.titulo)}</div><div class="wpm-s">${fmtPrecio(p.precio)}${lugar ? ' · ' + esc(lugar) : ''}</div></div>${badge(p.estatus)}</div>
+      <div class="wpm-btns">
+        ${(p.estatus !== 'vendida' && p.activa) ? `<button type="button" class="wpm-b wa" onclick="openCompartirPropModal('${escJs(p.id)}')">Compartir por WhatsApp</button>` : ''}
+        ${p.estatus !== 'vendida' ? `<span class="wp-acciones wpm-vend"><button type="button" class="wpm-b" onclick="marcarVendidaProp('${escJs(p.id)}')">Vendida ✓</button></span>` : ''}
+      </div>
+      ${archivosCasaHTML(p)}
+    </div>
+  </div>`;
 }
 function archivosCasaHTML(p){
   const d = drivePropsDB[p.id] || {};
