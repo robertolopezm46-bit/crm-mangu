@@ -424,6 +424,7 @@
   #ficha-movil{display:none;}
   #res-visita{display:none;}
   .p-src-chips{display:none;}
+  .dash-citas-mob,.hoy-logout,.mcit-tabs{display:none;}
   .kbtn-notes{background:var(--surface);color:var(--text);border:1px solid var(--border);}
   .kbtn-phase-wrap{position:relative;flex:1 1 auto;min-width:0;}
   .kbtn-phase-wrap .phase-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-muted);pointer-events:none;}
@@ -1210,6 +1211,13 @@
     body #wachat-send, #conv-board #cchat-send { background: #25A55F !important; }
     .wa-nota-int { background: #241F14 !important; border-color: #5A4A22 !important; color: #F4E3BD !important; }
     .wa-nota-k { color: #F2B84B !important; } .wa-nota-t b { color: #F2B84B !important; } .wa-nota-f { color: #B59A62 !important; }
+    /* Dashboard con Citas y Cerrar sesión */
+    #dashmkt-tabs .dash-citas-mob { display: inline-flex; align-items: center; }
+    .mcit-tabs { display: flex; gap: 8px; margin: 0 0 14px; overflow-x: auto; scrollbar-width: none; }
+    .mcit-tabs .dash-tab-btn { flex: 0 0 auto; white-space: nowrap; }
+    .mcit-tabs .dash-tab-btn.active, #dashmkt-tabs .dash-tab-btn.active { background: #FFFFFF !important; color: #12121f !important; border-color: #FFFFFF !important; }
+    .hoy-logout { display: flex; justify-content: space-between; align-items: center; margin: 28px 0 8px; padding: 14px 16px; border-radius: 14px; background: #17172A; color: #A4A4B8; font-size: 13px; }
+    .hoy-logout button { height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid #5A2630; background: transparent; color: #FF8A85; font-size: 14px; font-weight: 600; font-family: 'Inter', sans-serif; }
     /* ── Bandeja de WhatsApp (diseño aprobado) ── */
     #section-whatsapp, #wachat-box { font-family: 'Inter', sans-serif; }
     .mwa2-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 4px 12px; }
@@ -1606,9 +1614,9 @@
       <span>WhatsApp</span>
       <span id="mnav-wa-badge" style="display:none;position:absolute;top:2px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#DC2626;"></span>
     </button>
-    <button class="mnav-btn" id="mnav-mas" onclick="openMobileDrawer()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-      <span>Más</span>
+    <button class="mnav-btn" id="mnav-dashboard" onclick="showSection('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+      <span>Dashboard</span>
     </button>
   </nav>
 
@@ -1709,6 +1717,7 @@
 
         <div class="dash-tabs" id="dashmkt-tabs">
           <button type="button" class="dash-tab-btn active" id="dashmkt-tab-btn-hoy" onclick="showDashMktTab('hoy')">☀️ Hoy</button>
+          <button type="button" class="dash-tab-btn dash-citas-mob" id="dashmkt-tab-btn-citas" onclick="showSection('citas')">📅 Citas</button>
           <button type="button" class="dash-tab-btn dash-admin" id="dashmkt-tab-btn-embudo" onclick="showDashMktTab('embudo')">📈 Embudo y costos</button>
           <button type="button" class="dash-tab-btn dash-admin" id="dashmkt-tab-btn-meta" onclick="showDashMktTab('meta')">Meta</button>
           <button type="button" class="dash-tab-btn dash-admin" id="dashmkt-tab-btn-landing" onclick="showDashMktTab('landing')">Landing Page</button>
@@ -3508,9 +3517,10 @@ function setMobilePhase(f){ _mobilePhase = f; try { localStorage.setItem('mangu_
 function updateMobileNav(id){
   // Mapeo: sección visible → botón de la nav móvil que debe quedar activo
   // 16-dic-2026: Citas, Sitio Web y Dashboard se abren desde "Más"
-  const map = { midia:'midia', kanban:'pipeline', pipeline:'pipeline', whatsapp:'whatsapp', citas:'mas', dashboard:'mas', sitioweb:'mas' };
+  // 16-dic-2026: barra final: Mi día · Pipeline · + · WhatsApp · Dashboard (Citas vive dentro de Dashboard)
+  const map = { midia:'midia', kanban:'pipeline', pipeline:'pipeline', whatsapp:'whatsapp', citas:'dashboard', dashboard:'dashboard' };
   const activeBtn = map[id] || null;
-  ['midia','pipeline','whatsapp','mas'].forEach(x=>{
+  ['midia','pipeline','whatsapp','dashboard'].forEach(x=>{
     const b=document.getElementById('mnav-'+x);
     if(b) b.classList.toggle('active', x===activeBtn);
   });
@@ -5208,6 +5218,7 @@ function renderMobileCitas(){
   }).join('') : '<div class="mcit-empty">Sin citas para este día</div>';
 
   el.innerHTML = `
+    <div class="mcit-tabs"><button type="button" class="dash-tab-btn" onclick="showSection('dashboard');showDashMktTab('hoy')">☀️ Hoy</button>${isAdmin()?`<button type="button" class="dash-tab-btn" onclick="showSection('dashboard');showDashMktTab('embudo')">📈 Embudo y costos</button>`:''}<button type="button" class="dash-tab-btn active">📅 Citas</button></div>
     <div class="mcit-head" style="display:flex;align-items:center;justify-content:space-between;"><h2>Citas</h2><button type="button" class="mcit-add-btn" onclick="openMobileAgendarCita()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Agendar</button></div>
     <div class="mcit-strip">${stripHtml}</div>
     <div class="mcit-list" style="margin-bottom:24px;">${listHtml}</div>
@@ -8995,7 +9006,8 @@ function renderHoy(){
         ${admin?kp(ventasMes+'<small style="font-size:13px;opacity:.7;"> / '+META_VENTAS_MES+'</small>','ventas del mes (meta '+META_VENTAS_MES+')',ventasMes>=META_VENTAS_MES?'verde':'ambar'):kp(sinAccion.length,'sin próxima acción',sinAccion.length?'ambar':'')}
       </div>
     </div>
-    <div class="hoy-grid">${bloques.join('')}</div>`;
+    <div class="hoy-grid">${bloques.join('')}</div>
+    <div class="hoy-logout"><span>${esc(DB.currentUser?.name||'')}</span><button type="button" onclick="doLogout()">Cerrar sesión</button></div>`;
 }
 
 // "Embudo y costos" (solo admin): de los leads que entraron en el periodo,
@@ -9106,7 +9118,12 @@ async function renderEmbudoCostos(){
 function prepararDashboard(){
   const admin = isAdmin();
   document.querySelectorAll('#dashmkt-tabs .dash-admin').forEach(b => b.style.display = admin ? '' : 'none');
-  const tabs = document.getElementById('dashmkt-tabs'); if (tabs) tabs.style.display = admin ? '' : 'none';
+  // 16-dic-2026: en el celular las pestañas se ven para todos, con "Citas" para quien tiene citas
+  const movil = window.innerWidth <= 768;
+  const uD = (DB.currentUser?.username||'').toLowerCase();
+  const verCitas = admin || uD === 'alfredo' || uD === 'fabiola';
+  const bCitas = document.getElementById('dashmkt-tab-btn-citas'); if (bCitas) bCitas.style.display = (movil && verCitas) ? '' : 'none';
+  const tabs = document.getElementById('dashmkt-tabs'); if (tabs) tabs.style.display = (admin || (movil && verCitas)) ? '' : 'none';
   if (admin && !_dashMktCargado) { _dashMktCargado = true; loadDashboardMkt(); }
   showDashMktTab(admin ? _dashTab : 'hoy');
 }
