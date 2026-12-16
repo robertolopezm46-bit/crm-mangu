@@ -2701,7 +2701,7 @@
             <input type="text" id="wp-precio" inputmode="numeric" placeholder="0" style="padding-left:24px;" oninput="formatValueInput(this);clearFieldError('fg-precio');scheduleDraftSave()">
           </div>
         </div>
-        <div class="form-group"><label>Estatus</label>
+        <div class="form-group" style="display:none;"><!-- 15-dic-2026: el estatus se cambia con los botones de la tarjeta (Reservar / Vendida) --><label>Estatus</label>
           <select id="wp-estatus" onchange="scheduleDraftSave();renderFichaLive()"><option value="disponible">Disponible</option><option value="reservada">Reservada</option><option value="preventa" hidden>Preventa</option><option value="vendida">Vendida</option></select>
           <div class="wp-hint" id="wp-estatus-help" style="display:none;">En preventa · se cambia con la casilla de arriba</div>
         </div>
@@ -11105,8 +11105,8 @@ function updateWpSelectCountUI(){
 async function deleteWebProp(id){
   const p=webPropsDB.find(x=>String(x.id)===String(id));
   if(!p)return;
-  if(p.activa){showToast('Primero dale "Dar de baja" para quitarla del sitio.','error');return;}
-  if(!(await showConfirm('¿Eliminar para siempre "'+(p.titulo||'')+'"?\n\nSe borran la casa, sus fotos y su video. Esta acción no se puede deshacer. Si solo quieres que no se vea, usa "Dar de baja".')))return;
+  if(p.activa){showToast('Primero dale "Eliminar" para quitarla del sitio.','error');return;}
+  if(!(await showConfirm('¿Eliminar para siempre "'+(p.titulo||'')+'"?\n\nSe borran la casa, sus fotos y su video. Esta acción no se puede deshacer. Si solo quieres que no se vea en el sitio, usa "Eliminar" (se puede volver a publicar).')))return;
   setSyncBadge(true);
   const{error}=await supabase.from('web_propiedades').delete().eq('id',id);
   setSyncBadge(false);
@@ -11120,7 +11120,7 @@ async function deleteSelectedWebProps(){
   if(!ids.length){showToast('Selecciona al menos una propiedad','error');return;}
   const sel=webPropsDB.filter(x=>ids.includes(String(x.id)));
   const publicadas=sel.filter(x=>x.activa);
-  if(publicadas.length){showToast('Hay '+publicadas.length+' casa(s) publicada(s) en la selección. Dales "Dar de baja" antes de eliminarlas.','error',6000);return;}
+  if(publicadas.length){showToast('Hay '+publicadas.length+' casa(s) publicada(s) en la selección. Dales "Eliminar" (quitar del sitio) antes de borrarlas.','error',6000);return;}
   if(!(await showConfirm('¿Eliminar para siempre '+ids.length+' casa(s) con sus fotos y videos? Esta acción no se puede deshacer.')))return;
   setSyncBadge(true);
   const{error}=await supabase.from('web_propiedades').delete().in('id',ids);
@@ -11417,10 +11417,10 @@ function renderWebProps(){
         ${p.descripcion?`<div style="font-size:11.5px;color:var(--text-muted);white-space:pre-line;margin-bottom:10px;max-height:54px;overflow:hidden;">${renderRichText(p.descripcion)}</div>`:''}
         <div class="wp-acciones" style="display:flex;gap:6px;flex-wrap:wrap;">
           <button onclick="openPropModal('${escJs(p.id)}')" style="flex:1;padding:6px;font-size:12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;">Editar</button>
-          <button onclick="openCompartirPropModal('${escJs(p.id)}')" style="flex:1;padding:6px;font-size:12px;border:1px solid var(--success);background:var(--surface);color:var(--success);border-radius:6px;cursor:pointer;">📲 Compartir</button>
+          ${p.estatus!=='vendida'?`<button onclick="toggleReservadaProp('${escJs(p.id)}')" title="${p.estatus==='reservada'?'Regresa la casa a Disponible':'Marca la casa como Reservada en el CRM y en mangu.mx'}" style="flex:1;padding:6px;font-size:12px;border:1px solid ${p.estatus==='reservada'?'#B45309':'var(--border)'};background:var(--surface);color:${p.estatus==='reservada'?'#B45309':'inherit'};border-radius:6px;cursor:pointer;">${p.estatus==='reservada'?'Quitar reserva':'Reservar'}</button>`:''}
           ${p.estatus!=='vendida'?`<button onclick="marcarVendidaProp('${escJs(p.id)}')" style="flex:1;padding:6px;font-size:12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;">Vendida ✓</button>`:''}
-          <button onclick="toggleActivaProp('${escJs(p.id)}')" title="${p.activa?'Quita la casa de mangu.mx (no se borra nada; puedes volver a publicarla)':'Vuelve a mostrar la casa en mangu.mx'}" style="flex:1;padding:6px;font-size:12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;">${p.activa?'Dar de baja':'Publicar'}</button>
-          ${p.activa?'':`<button onclick="deleteWebProp('${escJs(p.id)}')" title="Borra la casa y sus fotos para siempre" style="padding:6px 10px;font-size:12px;border:1px solid var(--danger);background:var(--surface);color:var(--danger);border-radius:6px;cursor:pointer;">Eliminar</button>`}
+          <button onclick="toggleActivaProp('${escJs(p.id)}')" title="${p.activa?'Quita la casa de mangu.mx (no se borra nada; puedes volver a publicarla)':'Vuelve a mostrar la casa en mangu.mx'}" style="flex:1;padding:6px;font-size:12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;">${p.activa?'Eliminar':'Publicar'}</button>
+          ${p.activa?'':`<button onclick="deleteWebProp('${escJs(p.id)}')" title="Borra la casa y sus fotos para siempre" style="padding:6px 10px;font-size:12px;border:1px solid var(--danger);background:var(--surface);color:var(--danger);border-radius:6px;cursor:pointer;">🗑 Borrar</button>`}
         </div>
         ${archivosCasaHTML(p)}
         <div style="display:flex;gap:10px;align-items:center;margin-top:8px;font-size:11.5px;color:var(--text-muted);">
@@ -12217,7 +12217,7 @@ async function marcarVendidaOtraInmob(id){
 }
 
 async function marcarVendidaMangu(id){
-  if (!(await showConfirm('¿Marcar esta casa como vendida?\n\nSaldrá de las casas disponibles y aparecerá en "Casas vendidas" de mangu.mx (en grises, sin precio en la tarjeta; el sitio muestra solo las 6 vendidas más recientes). Si no quieres que se vea, después usa "Dar de baja".'))) return;
+  if (!(await showConfirm('¿Marcar esta casa como vendida?\n\nSaldrá de las casas disponibles y aparecerá en "Casas vendidas" de mangu.mx (en grises, sin precio en la tarjeta; el sitio muestra solo las 6 vendidas más recientes). Si no quieres que se vea, después usa "Eliminar".'))) return;
   const { error } = await supabase.from('web_propiedades').update({ estatus: 'vendida', destacada: false, es_nuevo: false }).eq('id', id);
   if (error) { showToast('Error: ' + error.message, 'error'); return; }
   await loadWebProps();
@@ -12232,11 +12232,26 @@ async function marcarVendidaMangu(id){
   }
 }
 
+// 15-dic-2026: botón Reservar / Quitar reserva en la tarjeta (el estatus ya no se cambia en Editar)
+async function toggleReservadaProp(id){
+  const p = webPropsDB.find(x=>x.id===id);
+  if (!p || p.estatus === 'vendida') return;
+  const reservar = p.estatus !== 'reservada';
+  const msg = reservar
+    ? '¿Marcar "' + (p.titulo||'') + '" como Reservada?\n\nEn mangu.mx se verá como reservada.'
+    : '¿Quitar la reserva de "' + (p.titulo||'') + '"?\n\nVuelve a quedar Disponible en mangu.mx.';
+  if (!(await showConfirm(msg, {title: reservar ? 'Reservar casa' : 'Quitar reserva', okText: reservar ? 'Sí, reservar' : 'Sí, quitar reserva'}))) return;
+  const { error } = await supabase.from('web_propiedades').update({ estatus: reservar ? 'reservada' : 'disponible' }).eq('id', id);
+  if (error) { showToast('Error: ' + error.message, 'error'); return; }
+  await loadWebProps();
+  showToast(reservar ? 'Casa reservada ✓' : 'Reserva quitada: casa disponible ✓', 'success');
+}
+
 async function toggleActivaProp(id){
   const p = webPropsDB.find(x=>x.id===id);
   if (!p) return;
   if (p.activa) {
-    if (!(await showConfirm('¿Dar de baja "' + (p.titulo||'') + '" del sitio?\n\nDejará de verse en mangu.mx y su link (mangu.mx/' + p.slug + ') llevará a las casas disponibles. No se borra nada: puedes volver a publicarla cuando quieras.'))) return;
+    if (!(await showConfirm('¿Eliminar "' + (p.titulo||'') + '" del sitio?\n\nDejará de verse en mangu.mx y su link (mangu.mx/' + p.slug + ') llevará a las casas disponibles. No se borra nada: puedes volver a publicarla cuando quieras.'))) return;
   } else {
     const faltan = [];
     if (!p.fotos || !p.fotos.length) faltan.push('fotos');
@@ -12246,7 +12261,7 @@ async function toggleActivaProp(id){
   }
   const { error } = await supabase.from('web_propiedades').update({ activa: !p.activa }).eq('id', id);
   if (error) { showToast('Error: ' + error.message, 'error'); return; }
-  showToast(p.activa ? 'Dada de baja del sitio' : 'Publicada en mangu.mx/' + p.slug, 'success');
+  showToast(p.activa ? 'Eliminada del sitio (se puede volver a publicar)' : 'Publicada en mangu.mx/' + p.slug, 'success');
   loadWebProps();
 }
 
