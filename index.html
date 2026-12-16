@@ -792,6 +792,50 @@
   body.tema-oscuro [id^="wa-acc-"]{background:#17172A !important;border-top-color:#23233A !important;}
   body.tema-oscuro [id^="wa-acc-"] button{background:#1C1C2E !important;color:#F4F4F7 !important;border-color:#2E2E45 !important;}
   @media (min-width: 769px){
+  #conv-board .mwa2-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 4px 12px; }
+  #conv-board .mwa2-head h2 { margin: 0; font-size: 24px; font-weight: 700; color: #fff; font-family: 'Inter', sans-serif; }
+  #conv-board .mwa2-head p { margin: 4px 0 0; font-size: 13px; color: #A4A4B8; }
+  #conv-board .mwa2-head button { width: 44px; height: 44px; border: none; background: none; color: #C9C9D6; }
+  #conv-board .mwa2-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 6px; }
+  #conv-board .mwa2-chip { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #2E2E45; background: transparent; color: #F4F4F7; font-size: 13px; font-family: 'Inter', sans-serif; cursor: pointer; }
+  #conv-board .mwa2-chip.on { background: #FFFFFF; color: #12121f; border-color: #FFFFFF; font-weight: 600; }
+  #conv-board .mwa2-chip.rojo:not(.on) { background: #3A1C24; color: #FF8A85; border-color: #3A1C24; font-weight: 600; }
+  #conv-board .mwa2-sel { padding: 0 12px; }
+  #conv-board .mwa2-sel select { width: auto !important; height: auto !important; min-height: 0 !important; margin: 0 !important; background: transparent !important; border: none !important; color: inherit !important; font: inherit !important; font-size: 13px !important; outline: none; -webkit-appearance: none; appearance: none; padding: 0 !important; }
+  #conv-board .mwa2-sel::after { content: '▾'; margin-left: 4px; font-size: 11px; }
+  #conv-board .mwa2-acc { display: flex; align-items: center; gap: 2px; }
+  #conv-board .mwa2-tpl { width: auto !important; height: 34px !important; padding: 0 12px; border-radius: 17px; border: 1px solid #2E2E45 !important; color: #F4F4F7 !important; font-size: 13px; font-family: 'Inter', sans-serif; }
+  #conv-board .mwa2-sel.on select { color: #12121f; }
+  #conv-board .mwa2-h { margin: 16px 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 1px; color: #A4A4B8; font-family: 'Inter', sans-serif; }
+  #conv-board .mwa2-h.rojo { color: #FF8A85; }
+  #conv-board .mwa2-row { display: flex; gap: 12px; width: 100%; padding: 14px; margin-bottom: 10px; border-radius: 16px; border: none; background: #1C1C2E; color: #F4F4F7; text-align: left; font-family: 'Inter', sans-serif; cursor: pointer; box-sizing: border-box; }
+  #conv-board .mwa2-row.urg { box-shadow: inset 0 0 0 1px #5A2630; }
+  #conv-board .mwa2-av { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; }
+  #conv-board .mwa2-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  #conv-board .mwa2-top { display: flex; justify-content: space-between; gap: 8px; }
+  #conv-board .mwa2-top b { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #conv-board .mwa2-t { font-size: 12px; color: #8E8EA6; white-space: nowrap; }
+  #conv-board .mwa2-t.rojo { color: #FF8A85; font-weight: 600; }
+  #conv-board .mwa2-prev { font-size: 14px; color: #C9C9D6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #conv-board .mwa2-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+  #conv-board .mwa2-tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; }
+  #conv-board .mwa2-vacio { padding: 24px 0; text-align: center; color: #8E8EA6; font-size: 14px; }
+  /* Bandeja WhatsApp escritorio = misma lógica que el celular (16-dic-2026) */
+  #conv-board .conv-insights, #conv-scope { display:none !important; }
+  #conv-board .conv-list { background:transparent !important; border:none !important; padding:0 2px; }
+  #conv-board .conv-search input { background:#1C1C2E !important; border:1px solid #2E2E45 !important; color:#F4F4F7 !important; border-radius:12px !important; }
+  #conv-board .mwa2-chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
+  #conv-board .mwa2-chip { height:34px; padding:0 14px; border-radius:17px; border:1px solid #2E2E45; background:transparent; color:#F4F4F7; font:600 13px 'Inter',sans-serif; cursor:pointer; display:inline-flex; align-items:center; }
+  #conv-board .mwa2-chip.on { background:#FFFFFF; color:#12121f; border-color:#FFFFFF; }
+  #conv-board .mwa2-chip.rojo:not(.on) { background:#3A1C24; color:#FF8A85; border-color:#3A1C24; }
+  #conv-board .mwa2-sel select { background:transparent; border:none; color:inherit; font:inherit; cursor:pointer; outline:none; -webkit-appearance:none; appearance:none; padding:0; }
+  #conv-board .mwa2-sel select option { color:#12121f; }
+  #conv-board .mwa2-row { padding:12px; margin-bottom:8px; }
+  #conv-board .mwa2-row:hover { background:#23233A; }
+  #conv-board .mwa2-row.sel { background:#2A2A44; box-shadow:inset 0 0 0 1px #4A4A6A; }
+  #conv-board .mwa2-av { width:40px; height:40px; font-size:14px; }
+  #conv-board .mwa2-top b { font-size:15px; }
+  #conv-board .mwa2-prev { font-size:13px; }
     #ficha-movil{left:auto !important;width:420px;border-left:1px solid #23233A;box-shadow:-12px 0 32px rgba(0,0,0,.35);}
   }
 
@@ -4546,8 +4590,9 @@ renderMobileConvBody(window.__convList || []);
 // secciones "Esperando respuesta" y "Al día", cada chat con su fase y quién lo atiende.
 let __mwaFiltro = null;   // 'todos' | 'sin' | 'mios'
 let __mwaFase = '';       // '' | Registro | Visita | Proceso | Cierre | unreg
-function mwaSetFiltro(f){ __mwaFiltro = f; renderMobileConvBody(window.__convList || []); }
-function mwaSetFase(f){ __mwaFase = f; renderMobileConvBody(window.__convList || []); }
+function mwaRefrescar(){ const l = window.__convList || []; if (window.innerWidth <= 768) renderMobileConvBody(l); else { renderConvFilters(l); renderConvList(l); } }
+function mwaSetFiltro(f){ __mwaFiltro = f; mwaRefrescar(); }
+function mwaSetFase(f){ __mwaFase = f; mwaRefrescar(); }
 async function renderMobileWhatsAppList(){
   const el = document.getElementById('mob-wa-list');
   if (!el) return;
@@ -5110,21 +5155,25 @@ let __convActiveKey = null;
 function renderConvFilters(list){
 const el = document.getElementById('conv-filters');
 if (!el) return;
-const __allConv = list;
-list = waScopeFilter(list);
+if (!__mwaFiltro) __mwaFiltro = isAdmin() ? 'todos' : 'mios';
+const espera = c => mdEspera(c) > 0 && !c.volvioPerdido;
+const nSin = list.filter(espera).length, nMios = list.filter(waEsMio).length;
+const fases = [['','Por fase'],['Registro','Registro'],['Visita','Visita'],['Proceso','Proceso'],['Cierre','Cierre'],['unreg','Sin registrar']];
 const counts = {};
-list.forEach(c=>{
-const m = convOriginMeta(c);
-if (!counts[m.key]) counts[m.key] = {meta:m, n:0};
-counts[m.key].n++;
-});
-waRenderScope(el, 'conv-scope', __allConv, 'd');
-const chips = [`<button type="button" class="conv-chip ${__convFilter==='all'?'active':''}" onclick="setConvFilter('all')">Todos los orígenes <span class="cnt">${list.length}</span></button>`];
-chips.push(...califFilterChips(list,__convFilter,'conv-chip','setConvFilter'));
-Object.values(counts).sort((a,b)=>b.n-a.n).forEach(({meta,n})=>{
-chips.push(`<button type="button" class="conv-chip ${__convFilter===meta.key?'active':''}" onclick="setConvFilter('${meta.key}')"><span class="dot" style="background:${meta.color}"></span>${esc(meta.label)} <span class="cnt">${n}</span></button>`);
-});
-el.innerHTML = chips.join('');
+list.forEach(c=>{ const m = convOriginMeta(c); if (!counts[m.key]) counts[m.key] = {meta:m, n:0}; counts[m.key].n++; });
+const nPend=list.filter(c=>c.atencion_pendiente_desde).length, nCal=list.filter(c=>califKey(c)==='caliente').length, nReact=list.filter(convParaReactivar).length;
+const ori = [['all','Origen']];
+if (nPend) ori.push(['calif_pendiente','Pendientes de calificar ('+nPend+')']);
+if (nCal) ori.push(['calif_caliente','Listos ('+nCal+')']);
+if (nReact) ori.push(['calif_reactivar','Para reactivar ('+nReact+')']);
+Object.values(counts).sort((a,b)=>b.n-a.n).forEach(({meta,n})=>ori.push([meta.key, meta.label+' ('+n+')']));
+el.className = 'mwa2-chips';
+el.innerHTML =
+`<button type="button" class="mwa2-chip ${__mwaFiltro==='todos'?'on':''}" onclick="mwaSetFiltro('todos')">Todos</button>` +
+`<button type="button" class="mwa2-chip ${__mwaFiltro==='sin'?'on':''} ${nSin?'rojo':''}" onclick="mwaSetFiltro('sin')">Sin respuesta${nSin?' '+nSin:''}</button>` +
+`<button type="button" class="mwa2-chip ${__mwaFiltro==='mios'?'on':''}" onclick="mwaSetFiltro('mios')">Míos${nMios?' '+nMios:''}</button>` +
+`<label class="mwa2-chip mwa2-sel ${__mwaFase?'on':''}"><select onchange="mwaSetFase(this.value)" aria-label="Filtrar por fase">${fases.map(([v,t])=>`<option value="${v}"${__mwaFase===v?' selected':''}>${t}</option>`).join('')}</select></label>` +
+`<label class="mwa2-chip mwa2-sel ${__convFilter!=='all'?'on':''}"><select onchange="setConvFilter(this.value)" aria-label="Filtrar por origen">${ori.map(([v,t])=>`<option value="${v}"${__convFilter===v?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
 }
 function setConvFilter(key){
 __convFilter = key;
@@ -5135,44 +5184,40 @@ renderConvList(list);
 function renderConvList(list){
 const el = document.getElementById('conv-list');
 if (!el) return;
-list = waScopeFilter(list);
-const __cq = __convSearchQuery;
-const __cqDigits = __cq.replace(/\D/g,'');
-let filtered = (__convFilter==='all' ? list : list.filter(c=>convMatchesFilter(c,__convFilter))).filter(c=>{
-if (!__cq) return true;
-const nameMatch = (c.name||'').toLowerCase().includes(__cq);
-const phoneMatch = __cqDigits && (c.phone||'').replace(/\D/g,'').includes(__cqDigits);
-return nameMatch || phoneMatch;
+if (!__mwaFiltro) __mwaFiltro = isAdmin() ? 'todos' : 'mios';
+const espera = c => mdEspera(c) > 0 && !c.volvioPerdido;
+const q = __convSearchQuery, qd = q.replace(/\D/g,'');
+const fil = list.filter(c => {
+if (__convFilter !== 'all' && !convMatchesFilter(c,__convFilter)) return false;
+if (__mwaFiltro === 'sin' && !espera(c)) return false;
+if (__mwaFiltro === 'mios' && !waEsMio(c)) return false;
+if (__mwaFase === 'unreg' && c.kind !== 'unreg') return false;
+if (__mwaFase && __mwaFase !== 'unreg' && (c.kind === 'unreg' || c.phase !== __mwaFase)) return false;
+if (q && !((c.name||'').toLowerCase().includes(q) || (qd && (c.phone||'').replace(/\D/g,'').includes(qd)))) return false;
+return true;
 });
-const __oldestFirst = __convFilter === 'unreg';
-if (__convFilter === 'calif_pendiente') filtered = filtered.slice().sort((a,b)=>new Date(a.atencion_pendiente_desde)-new Date(b.atencion_pendiente_desde));
-if (__oldestFirst) {
-filtered = filtered.slice().sort((a,b)=>{
-const ta = a.lastAt ? new Date(a.lastAt).getTime() : 0;
-const tb = b.lastAt ? new Date(b.lastAt).getTime() : 0;
-return ta - tb;
-});
-}
-if (!filtered.length) { el.innerHTML = '<div class="conv-panel-empty" style="padding:24px;">Sin conversaciones</div>'; return; }
-el.innerHTML = (__oldestFirst ? '<div class="conv-list-hint">Ordenado por más antiguos primero, para no perder leads viejos sin registrar</div>' : '') + filtered.map(c=>{
+if (!fil.length) { el.innerHTML = '<div class="mwa2-vacio">Sin conversaciones</div>'; return; }
+const esperando = fil.filter(espera).sort((a,b)=>new Date(a.lastAt)-new Date(b.lastAt));
+const alDia = fil.filter(c=>!espera(c)).sort((a,b)=>new Date(b.lastAt||0)-new Date(a.lastAt||0));
+const COL = {Registro:['#1E2E47','#A9CBFF'], Visita:['#2D2647','#D9C8FF'], Proceso:['#3A2F17','#F2D08A'], Cierre:['#16291F','#9FE3BD']};
+const fila = (c, urgente) => {
+const [bg, fg] = c.kind==='unreg' ? ['#2A2A40','#C9C9D6'] : (COL[c.phase] || ['#2A2A40','#C9C9D6']);
+const ini = c.kind==='unreg' ? 'N' : _waInitials(nombreBonito(c.name));
+const tiempo = urgente ? 'hace ' + waAtoradoTexto(mdEspera(c)) : _waTimeLabel(c.lastAt).text;
+const etiqueta = c.kind==='unreg' ? 'Sin registrar · Alfredo' : `${esc(c.phase||'')} · ${esc(waResponsableNombre(c.phase))}`;
 const meta = convOriginMeta(c);
-const time = _waTimeLabel(c.lastAt);
-const [g1,g2] = _waColorFor(c.name);
-const initials = c.kind==='unreg' ? '🆕' : _waInitials(c.name);
-return `<div class="conv-item ${__convActiveKey===c.key?'active':''}" onclick="selectConversation('${c.key}')">
-<div class="conv-avatar" style="background:linear-gradient(135deg,${g1},${g2});">${initials}</div>
-<div class="conv-item-body">
-<div class="conv-item-top"><span class="conv-item-name">${esc(c.name)}</span><span class="conv-item-time">${time.text}</span></div>
-<div class="conv-item-preview">${esc(c.lastBody||'Sin mensajes')}</div>
-${califRow(c)}
-${waRespRow(c)}
-${c.adReferral ? `<div class="conv-item-ad" style="font-size:11px;color:#8a5a00;margin-top:2px;">📢 ${esc(c.adReferral.headline||'Anuncio')}</div>` : ''}
-${c.siteProperty ? `<div class="conv-item-site-prop" style="font-size:11px;color:#0a6e4a;margin-top:2px;">🏠 ${esc(c.siteProperty)}</div>` : ''}
-${c.googleAdsInterest ? `<div class="conv-item-gads" style="font-size:11px;color:var(--src-google);margin-top:2px;">🔍 Google Ads</div>` : ''}
-<span class="conv-badge" style="background:${meta.color}">${esc(meta.abbr)}</span>
-</div>
-</div>`;
-}).join('');
+return `<button type="button" class="mwa2-row ${urgente?'urg':''} ${__convActiveKey===c.key?'sel':''}" onclick="selectConversation('${c.key}')">
+<span class="mwa2-av" style="background:${bg};color:${fg};">${esc(ini)}</span>
+<span class="mwa2-main">
+<span class="mwa2-top"><b>${esc(nombreBonito(c.name))}</b><span class="mwa2-t ${urgente?'rojo':''}">${tiempo}</span></span>
+<span class="mwa2-prev">${esc(c.lastBody||'Sin mensajes')}</span>
+<span class="mwa2-tags"><span class="mwa2-tag" style="background:${bg};color:${fg};">${etiqueta}</span>${(meta.key!=='unreg'&&meta.key!=='sinorigen')?`<span class="mwa2-tag" style="background:#23233A;color:#A4A4B8;">${esc(meta.abbr)}</span>`:''}${c.volvioPerdido?'<span class="mwa2-tag" style="background:#3A1C24;color:#FF8A85;">Volvió de Perdido</span>':''}</span>
+</span>
+</button>`;
+};
+el.innerHTML =
+(esperando.length ? `<h3 class="mwa2-h rojo">ESPERANDO RESPUESTA</h3>${esperando.map(c=>fila(c,true)).join('')}` : '') +
+(alDia.length ? `<h3 class="mwa2-h">AL DÍA</h3>${alDia.map(c=>fila(c,false)).join('')}` : '');
 }
 async function renderConvBoard(){
 if (window.innerWidth <= 768) return;
