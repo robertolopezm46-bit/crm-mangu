@@ -8579,6 +8579,8 @@ function hoyBloque(icono, titulo, items, vacio, tono){
     ${items.length ? items.join('') : `<div class="hoy-vacio">${vacio}</div>`}
   </div>`;
 }
+// 16-dic-2026: meta mínima de ventas al mes (Robert)
+const META_VENTAS_MES=2;
 function renderHoy(){
   const el=document.getElementById('dashmkt-panel-hoy');
   if(!el) return;
@@ -8638,7 +8640,7 @@ function renderHoy(){
         ${verAtencion?kp(esperando.length,'esperando respuesta',esperando.length?'rojo':''):''}
         ${kp(acciones.length,'acciones para hoy',acciones.filter(p=>p.proxima_accion_fecha<hoy).length?'rojo':'')}
         ${kp(citasHoy.length,'citas hoy')}
-        ${admin?kp(ventasMes,'ventas este mes','verde'):kp(sinAccion.length,'sin próxima acción',sinAccion.length?'ambar':'')}
+        ${admin?kp(ventasMes+'<small style="font-size:13px;opacity:.7;"> / '+META_VENTAS_MES+'</small>','ventas del mes (meta '+META_VENTAS_MES+')',ventasMes>=META_VENTAS_MES?'verde':'ambar'):kp(sinAccion.length,'sin próxima acción',sinAccion.length?'ambar':'')}
       </div>
     </div>
     <div class="hoy-grid">${bloques.join('')}</div>`;
