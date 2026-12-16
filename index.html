@@ -427,6 +427,7 @@
   #res-visita{display:none;}
   .p-src-chips{display:none;}
   .dash-citas-mob,.hoy-logout,.mcit-tabs{display:none;}
+  #ptr-ind{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,0);z-index:400;opacity:0;pointer-events:none;background:#FFFFFF;color:#12121f;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;padding:8px 16px;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.3);transition:opacity .15s ease;}
   .kbtn-notes{background:var(--surface);color:var(--text);border:1px solid var(--border);}
   .kbtn-phase-wrap{position:relative;flex:1 1 auto;min-width:0;}
   .kbtn-phase-wrap .phase-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-muted);pointer-events:none;}
@@ -1064,6 +1065,7 @@
     .mnav-btn.mnav-add:active .mnav-add-circle { transform: scale(0.95); }
     /* La pestaña "Más" reemplaza al menú hamburguesa de arriba */
     #mobile-topbar .mt-hamburger { display: none !important; }
+    #mobile-topbar #mt-refresh-btn { display: none !important; }
     /* Dashboard móvil: solo "Hoy" y "Embudo"; el detalle de marketing queda en computadora */
     #dashmkt-tab-btn-meta, #dashmkt-tab-btn-landing, #dashmkt-tab-btn-google { display: none !important; }
     /* Tarjetas de "Hoy" en oscuro (antes blancas sobre fondo oscuro) */
@@ -3869,7 +3871,7 @@ async function openWaChatModal(phone, displayName, prospectId){
   __waChatProspectId = prospectId || null;
   try { localStorage.setItem('mangu_last_wa_modal', JSON.stringify({phone:phone, displayName:displayName, prospectId:prospectId||null})); } catch(e) {}
 if(__waChatProspectId){ const __pSeen=(DB.prospects||[]).find(function(x){return String(x.id)===String(__waChatProspectId);}); if(__pSeen){ markWaSeen(__pSeen); if(isSectionActive('kanban')) renderKanban(); } }
-  document.getElementById('wachat-title').textContent = displayName;
+  document.getElementById('wachat-title').textContent = nombreBonito(displayName);
   document.getElementById('wachat-sub').textContent = '+' + __waChatToDigits;
   // 16-dic-2026: en el celular, el subtítulo dice fase, quién atiende y la casa; y hay botón de llamar
   if (window.innerWidth <= 768) {
@@ -4200,14 +4202,14 @@ function renderMobileConvBody(list){
   const COL = {Registro:['#1E2E47','#A9CBFF'], Visita:['#2D2647','#D9C8FF'], Proceso:['#3A2F17','#F2D08A'], Cierre:['#16291F','#9FE3BD']};
   const fila = (c, urgente) => {
     const [bg, fg] = c.kind==='unreg' ? ['#2A2A40','#C9C9D6'] : (COL[c.phase] || ['#2A2A40','#C9C9D6']);
-    const ini = c.kind==='unreg' ? 'N' : _waInitials(c.name);
+    const ini = c.kind==='unreg' ? 'N' : _waInitials(nombreBonito(c.name));
     const tiempo = urgente ? 'hace ' + waAtoradoTexto(mdEspera(c)) : _waTimeLabel(c.lastAt).text;
     const etiqueta = c.kind==='unreg' ? 'Sin registrar · Alfredo' : `${esc(c.phase||'')} · ${esc(waResponsableNombre(c.phase))}`;
     const clickArgs = c.kind==='unreg' ? `'${c.phone}','${esc(String(c.name||'').replace(/['"\\]/g,''))}',null` : `'${c.phone}', null, '${c.id}'`;
     return `<button type="button" class="mwa2-row ${urgente?'urg':''}" onclick="openWaChatModal(${clickArgs})">
       <span class="mwa2-av" style="background:${bg};color:${fg};">${esc(ini)}</span>
       <span class="mwa2-main">
-        <span class="mwa2-top"><b>${esc(c.name)}</b><span class="mwa2-t ${urgente?'rojo':''}">${tiempo}</span></span>
+        <span class="mwa2-top"><b>${esc(nombreBonito(c.name))}</b><span class="mwa2-t ${urgente?'rojo':''}">${tiempo}</span></span>
         <span class="mwa2-prev">${esc(c.lastBody||'Sin mensajes')}</span>
         <span class="mwa2-tags"><span class="mwa2-tag" style="background:${bg};color:${fg};">${etiqueta}</span>${c.volvioPerdido?'<span class="mwa2-tag" style="background:#3A1C24;color:#FF8A85;">Volvió de Perdido</span>':''}</span>
       </span>
@@ -6122,7 +6124,16 @@ async function loadProspects() {
   let q=supabase.from('crm_prospects').select('id,name,phone,email,prop,value,phase,seller,seller_id,source,created_at,phase_updated_at,last_wa_at,vendido,vendido_at,calificacion,calif_estado,calif_compra,calif_pago,calif_plazo,compra_estimada_hasta,atencion_pendiente_desde,proxima_accion,proxima_accion_fecha,proceso_etapa,precio_final,forma_pago,fecha_apartado,fecha_escrituracion,fecha_entrega,comision,postventa_resena_at,postventa_referidos_at,venta_registro_manual,resena_estado,encuesta_estado,encuesta_enviada_at,encuesta_experiencia,encuesta_recomienda,encuesta_permiso_publicar,encuesta_testimonio').order('created_at',{ascending:false});
   if(!puedeVerTodosProspectos() && !isCompliance()) { if(DB.currentUser.id) q=q.eq('seller_id',DB.currentUser.id); else q=q.eq('seller',DB.currentUser.name); }
   const{data,error}=await q;
-  if(!error) DB.prospects=(data||[]).map(p=>({...p,phase:normalizePhase(p.phase)}));
+  if(!error) DB.prospects=(data||[]).map(p=>({...p,name:nombreBonito(p.name),phase:normalizePhase(p.phase)}));
+}
+// 16-dic-2026: "ADIEL ESTRADA" o "adiel estrada" se muestran como "Adiel Estrada".
+// Solo cambia cómo se ve; lo guardado no se toca (salvo que alguien edite y guarde la ficha).
+function nombreBonito(n){
+  const t = String(n || '').trim();
+  if (!t || !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(t)) return n;
+  if (t !== t.toUpperCase() && t !== t.toLowerCase()) return n; // ya viene con mayúsculas y minúsculas
+  const chicas = ['de','del','la','las','los','y','e','da'];
+  return t.toLowerCase().split(/\s+/).map((w, i) => (i > 0 && chicas.includes(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 async function loadCitas() {
   let q=supabase.from('crm_citas').select('*').order('date',{ascending:true});
@@ -6965,6 +6976,37 @@ function renderKPIs(){
 // ══════════════════════════════════════════
 //  PIPELINE
 // ══════════════════════════════════════════
+// 16-dic-2026: en el celular se actualiza deslizando hacia abajo desde arriba de la pantalla
+(function(){
+  let y0 = null, dy = 0, ind = null;
+  const hayVentana = () => !!document.querySelector('.modal-overlay.open, #ficha-movil.open, #mover-sheet.open, #res-visita.open, #mobile-drawer.open')
+    || ['wachat-overlay','modal-fase'].some(id => { const e = document.getElementById(id); return e && e.style.display && e.style.display !== 'none'; });
+  function indicador(){
+    if (!ind) { ind = document.createElement('div'); ind.id = 'ptr-ind'; document.body.appendChild(ind); }
+    return ind;
+  }
+  document.addEventListener('touchstart', function(e){
+    if (window.innerWidth > 768 || window.scrollY > 0 || hayVentana()) { y0 = null; return; }
+    if (!e.target.closest || !e.target.closest('.main-content')) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0;
+  }, {passive:true});
+  document.addEventListener('touchmove', function(e){
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy <= 0 || window.scrollY > 0) { if (ind) ind.style.opacity = 0; return; }
+    const el = indicador();
+    el.textContent = dy > 80 ? 'Suelta para actualizar' : 'Desliza para actualizar';
+    el.style.opacity = Math.min(1, dy / 80);
+    el.style.transform = 'translate(-50%,' + Math.min(dy / 2, 50) + 'px)';
+  }, {passive:true});
+  document.addEventListener('touchend', function(){
+    if (y0 === null) return;
+    const listo = dy > 80 && window.scrollY <= 0;
+    y0 = null;
+    if (listo) { const el = indicador(); el.textContent = 'Actualizando…'; el.style.opacity = 1; refreshData(); }
+    else if (ind) { ind.style.opacity = 0; }
+  });
+})();
 async function refreshData() {
   const btnDesktop = document.getElementById('btn-refresh-desktop');
   const btnMobile = document.getElementById('mt-refresh-btn');
